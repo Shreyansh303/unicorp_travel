@@ -6,7 +6,21 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   output: 'static',
-  integrations: [react()],
+  integrations: [
+    react(),
+    {
+      // Same client:afterpaint directive as astro.config.mjs; pages using it fail without it.
+      name: 'hydrate-after-paint',
+      hooks: {
+        'astro:config:setup': ({ addClientDirective }) => {
+          addClientDirective({
+            name: 'afterpaint',
+            entrypoint: './src/lib/hydrate-after-paint.ts',
+          });
+        },
+      },
+    },
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

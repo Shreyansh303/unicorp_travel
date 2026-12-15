@@ -13,6 +13,14 @@ const routes = Array.isArray(config.routes) ? config.routes : [];
 // Remove any earlier copy so the script is idempotent and DEMO=false leaves no header.
 const cleaned = routes.filter((route) => !(route.headers && HEADER_KEY in route.headers));
 
+// Astro writes redirects (astro.config.mjs) as exact matches such as ^/about-us$. The old site's
+// links end in a slash, so let each redirect also match /about-us/.
+for (const route of cleaned) {
+  if (route.status === 301 && typeof route.src === 'string' && /[^/]\$$/.test(route.src)) {
+    route.src = route.src.replace(/\$$/, '/?$');
+  }
+}
+
 if (demo) {
   // `continue: true` lets later routes (filesystem, 404) still serve the response.
   cleaned.unshift({

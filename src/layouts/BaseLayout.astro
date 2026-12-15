@@ -25,9 +25,19 @@ interface Props {
   image?: ShareImage;
   /** Set false on pages that should not name a canonical URL (the 404 page). */
   canonical?: boolean;
+  /** Keep this page out of search even when DEMO is off (the internal styleguide). */
+  noindex?: boolean;
 }
 
-const { title, description, bodyClass, ogType = 'website', image, canonical = true } = Astro.props;
+const {
+  title,
+  description,
+  bodyClass,
+  ogType = 'website',
+  image,
+  canonical = true,
+  noindex = false,
+} = Astro.props;
 
 /*
  * Absolute URLs need the site origin, set through SITE_URL in astro.config.mjs. Without it the
@@ -66,7 +76,7 @@ const shareImageUrl = origin && shareImage ? new URL(shareImage.src, origin).hre
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    {DEMO && <meta name="robots" content="noindex, nofollow" />}
+    {(DEMO || noindex) && <meta name="robots" content="noindex, nofollow" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.displayName} />

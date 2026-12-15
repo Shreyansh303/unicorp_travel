@@ -2,7 +2,7 @@
 title: 'Terms and conditions'
 summary: 'Terms for this website and the travel we arrange: prices, quotes, payments, cancellations and refunds, documents, and the limits of what we promise.'
 updated: '2026-12-15'
-demo: true
+demo: false
 ---
 
 ## About these terms

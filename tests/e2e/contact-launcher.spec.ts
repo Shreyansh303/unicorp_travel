@@ -149,14 +149,15 @@ test.describe('launcher with reduced motion', () => {
   });
 });
 
-test('/chatbot-knowledge.txt has real facts and no sample content', async ({ request }) => {
+test('/chatbot-knowledge.txt has real facts and no demo wording', async ({ request }) => {
   const response = await request.get('/chatbot-knowledge.txt');
   expect(response.ok()).toBe(true);
   const text = await response.text();
   expect(text).toContain(site.phones.mobile.value.display);
   expect(text).toContain('Noida');
   expect(text).toContain('/plan-my-trip');
-  expect(text).not.toMatch(/Andaman islands|demo/i);
+  // Packages and FAQs are approved content now (2026-12-15), so they may appear.
+  expect(text).not.toMatch(/\bdemo\b/i);
   expect(text.length).toBeLessThanOrEqual(8000);
 });
 

@@ -2,7 +2,7 @@
 title: 'Privacy notice'
 summary: 'What this website collects, what it does not, how we use the details you share when you plan a trip with us, and your rights over them.'
 updated: '2026-12-15'
-demo: true
+demo: false
 ---
 
 ## Who this notice covers

@@ -1,5 +1,5 @@
 // Checks the demo-content rule (roadmap section 5) end to end with real builds:
-//   1. DEMO=false must FAIL, and its message must name every entry that has demo: true.
+//   1. DEMO=false must FAIL and name every entry that has demo: true; with none left it must PASS.
 //   2. The default build (DEMO unset, so on) must PASS.
 // Builds go to a temporary folder and use a config without the Vercel adapter, so dist/ and
 // .vercel/ are never touched. Plain Node, so it runs the same on Windows, macOS and Linux.
@@ -52,7 +52,14 @@ try {
   const expected = expectedDemoEntries();
   const blocked = build('false');
   if (expected.length === 0) {
-    failures.push('No content has demo: true, so the DEMO=false check has nothing to prove.');
+    // All sample content is approved (launch, 2026-12-15): the production build must now pass.
+    if (blocked.status !== 0) {
+      failures.push(
+        `DEMO=false build failed with no demo: true content (exit ${blocked.status}).\n${blocked.output.slice(-2000)}`,
+      );
+    } else {
+      console.log('ok  DEMO=false build passes (no demo: true content left)');
+    }
   } else if (blocked.status === 0) {
     failures.push('DEMO=false build succeeded, but it must fail while demo: true content exists.');
   } else {

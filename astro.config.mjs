@@ -13,6 +13,15 @@ export default defineConfig({
   ...(siteUrl ? { site: siteUrl } : {}),
   output: 'static',
   adapter: vercel(),
+  // Old WordPress addresses (audit, roadmap section 8) that differ from the new routes, so links
+  // and search results that still point at them keep working.
+  redirects: {
+    '/about-us-1': '/about',
+    '/about-us': '/about',
+    '/pages/contact-3': '/contact',
+    '/leisure-travel': '/holidays',
+    '/travel-related-services': '/services',
+  },
   integrations: [
     react(),
     {

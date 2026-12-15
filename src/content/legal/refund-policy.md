@@ -2,7 +2,7 @@
 title: 'Cancellation and refund policy'
 summary: 'How to cancel or change a booking, what a cancellation costs, and how and when refunds reach you.'
 updated: '2026-12-15'
-demo: true
+demo: false
 ---
 
 ## About this policy
