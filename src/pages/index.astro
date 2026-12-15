@@ -28,7 +28,6 @@ import { getImage } from 'astro:assets';
 import { photoQuality } from '../lib/photo';
 
 const office = shown(site.offices.operating);
-const from = office ? ` from ${office.locality}` : '';
 const featured = await getFeaturedPackages();
 
 const packageSizes = '(min-width: 1024px) 22vw, (min-width: 768px) 45vw, calc(100vw - 2.5rem)';
@@ -155,7 +154,7 @@ const emptyPixel = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAA
 
 <PageLayout
   overlayHeader
-  title={`Holidays and business travel${from}`}
+  title="Holidays and business travel"
   brandFirst
   description={`Holidays in India and abroad, corporate travel and visa, forex and insurance help, from one travel desk${office ? ` in ${office.locality}` : ''}. Send us an enquiry.`}
 >
