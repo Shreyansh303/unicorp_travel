@@ -16,6 +16,7 @@ export const routes = {
   privacy: '/privacy',
   terms: '/terms',
   refundPolicy: '/refund-policy',
+  paymentSecurity: '/payment-security',
 } as const;
 
 /** Corporate and leisure have their own routes; travel-related services live under /services. */

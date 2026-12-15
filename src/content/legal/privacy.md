@@ -85,13 +85,7 @@ If a breach of your personal data happens, we will tell you and the Data Protect
 
 ## Payment security
 
-This website takes no payments. Its forms ask only for your name, phone number and trip details, and never for card, bank or UPI details.
-
-Every page of this website is served over HTTPS. The connection between your browser and the website is encrypted with TLS (the successor to SSL), so what you type cannot be read or changed on the way. Your browser shows a padlock beside the address to confirm it.
-
-When you pay for a booking, your written quote tells you how much to pay and how. Pay only to the bank account of the company named on this page, or through a payment link we send you in writing. A payment link opens the payment provider's own secure page: the provider handles your card or UPI details, and we do not receive your card number, CVV, PIN or OTP.
-
-We will never ask for your OTP, PIN, CVV or passwords by phone, WhatsApp or email. If anyone does, it is not us: do not share them, and call us on a number on this website.
+This website takes no payments, and its forms never ask for card, bank or UPI details. How to pay for a booking safely, and what we will never ask you for, is set out on our [payment security](/payment-security) page.
 
 ## Children
 

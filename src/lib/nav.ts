@@ -63,6 +63,7 @@ export function getFooterGroups(): FooterGroup[] {
         { label: 'Privacy', href: routes.privacy },
         { label: 'Terms', href: routes.terms },
         { label: 'Refund policy', href: routes.refundPolicy },
+        { label: 'Payment security', href: routes.paymentSecurity },
       ],
     },
   ];

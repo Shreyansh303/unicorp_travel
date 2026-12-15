@@ -163,14 +163,15 @@ test.describe('phone /plan-my-trip', () => {
   });
 });
 
-for (const path of ['/privacy', '/terms', '/refund-policy']) {
+for (const path of ['/privacy', '/terms', '/refund-policy', '/payment-security']) {
   test.describe(`phone ${path}`, () => {
     test.use({ viewport: phone });
 
     test('Jump to chips link to real headings, in one scrolling row', async ({ page }) => {
       await page.goto(path);
       const chips = page.locator('.legal-chip');
-      expect(await chips.count()).toBeGreaterThan(5);
+      /* The payment security page is short, with five sections. */
+      expect(await chips.count()).toBeGreaterThan(path === '/payment-security' ? 4 : 5);
       const headings = await page.locator('.prose h2').evaluateAll((els) => els.map((el) => el.id));
       const targets = await chips.evaluateAll((els) =>
         els.map((el) => (el.getAttribute('href') ?? '').slice(1)),

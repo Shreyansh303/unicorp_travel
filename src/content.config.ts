@@ -351,7 +351,7 @@ const faqs = defineCollection({
   }),
 });
 
-/** Privacy notice, terms, and the cancellation and refund policy (F-14). Drafts pending legal review, so every entry is sample content. */
+/** Privacy notice, terms, the cancellation and refund policy, and payment security (F-14). Drafts pending legal review, so every entry is sample content. */
 const legal = defineCollection({
   loader: withChecks(glob({ pattern: '*.md', base: './src/content/legal' }), (entries) => {
     assertNoDemoContent('legal', entries);
