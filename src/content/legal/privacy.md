@@ -1,7 +1,7 @@
 ---
 title: 'Privacy notice'
 summary: 'What this website collects, what it does not, how we use the details you share when you plan a trip with us, and your rights over them.'
-updated: '2026-11-06'
+updated: '2026-12-15'
 demo: true
 ---
 
@@ -82,6 +82,16 @@ Some of the people above are outside India, for example a hotel, a tour operator
 We take reasonable security measures to protect your details. Only the staff who handle your enquiry or booking can see them, and we keep documents for an application only as long as that application needs them, unless the law asks us to keep a record.
 
 If a breach of your personal data happens, we will tell you and the Data Protection Board of India, as the law requires.
+
+## Payment security
+
+This website takes no payments. Its forms ask only for your name, phone number and trip details, and never for card, bank or UPI details.
+
+Every page of this website is served over HTTPS. The connection between your browser and the website is encrypted with TLS (the successor to SSL), so what you type cannot be read or changed on the way. Your browser shows a padlock beside the address to confirm it.
+
+When you pay for a booking, your written quote tells you how much to pay and how. Pay only to the bank account of the company named on this page, or through a payment link we send you in writing. A payment link opens the payment provider's own secure page: the provider handles your card or UPI details, and we do not receive your card number, CVV, PIN or OTP.
+
+We will never ask for your OTP, PIN, CVV or passwords by phone, WhatsApp or email. If anyone does, it is not us: do not share them, and call us on a number on this website.
 
 ## Children
 
