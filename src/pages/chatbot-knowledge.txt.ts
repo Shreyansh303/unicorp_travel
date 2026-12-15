@@ -119,6 +119,7 @@ add(`- Holiday packages: ${link(routes.holidays)}`);
 add(`- All services: ${link(routes.services)}`);
 add(`- Frequently asked questions: ${link(routes.faqs)}`);
 add(`- About us: ${link(routes.about)}`);
+add(`- Cancellation and refund policy: ${link(routes.refundPolicy)}`);
 
 // --- Packages and FAQs, while they fit --------------------------------------------------------
 const packages = (await getCollection('packages'))

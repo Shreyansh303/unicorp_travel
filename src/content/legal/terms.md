@@ -1,7 +1,7 @@
 ---
 title: 'Terms and conditions'
 summary: 'Terms for this website and the travel we arrange: prices, quotes, payments, cancellations and refunds, documents, and the limits of what we promise.'
-updated: '2026-11-06'
+updated: '2026-12-15'
 demo: true
 ---
 
@@ -41,19 +41,11 @@ Pay only to the bank account of the company named on this page, or through a pay
 
 Our service charges, where they apply, are shown in your quote. They are for the work of planning and arranging your travel, and the quote says whether they are refundable if you cancel.
 
-## Changes and cancellations by you
+## Cancellations and refunds
 
-Please ask for any change or cancellation in writing, by email or WhatsApp. Changes depend on what the supplier allows, and may cost more.
+Please ask for any change or cancellation in writing, by email or WhatsApp. If you cancel, the supplier's cancellation charges apply, along with any of our service charges that your quote says are not refundable. Some fares and rates cannot be refunded at all. When a supplier refunds money, we pass it on to you after we receive it.
 
-If you cancel, the supplier's cancellation charges apply, along with any of our service charges that the quote says are not refundable. Some fares and rates, such as many airfares and special hotel offers, cannot be refunded at all. We tell you the charges before you cancel.
-
-## Refunds
-
-When a supplier refunds money for your booking, we pass it on to you after we receive it, less the supplier's charges and any of our charges that your quote says are not refundable. We refund to the account you paid from. Refunds can take as long as the supplier takes to pay them, and we will keep you informed.
-
-## Changes and cancellations by suppliers
-
-Airlines, hotels and other suppliers sometimes change schedules, rooms or services, or cancel them. When that happens, we tell you as soon as we know, and help you with the options the supplier offers, such as another date, another service or a refund.
+Our [cancellation and refund policy](/refund-policy) sets out the charges by type of booking, how refunds are paid, and what happens when a supplier cancels or changes a booking.
 
 ## Your documents and responsibilities
 

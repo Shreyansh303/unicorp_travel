@@ -163,7 +163,7 @@ test.describe('phone /plan-my-trip', () => {
   });
 });
 
-for (const path of ['/privacy', '/terms']) {
+for (const path of ['/privacy', '/terms', '/refund-policy']) {
   test.describe(`phone ${path}`, () => {
     test.use({ viewport: phone });
 
