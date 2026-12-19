@@ -1,7 +1,7 @@
 ---
 title: 'Privacy notice'
 summary: 'What this website collects, what it does not, how we use the details you share when you plan a trip with us, and your rights over them.'
-updated: '2026-12-15'
+updated: '2026-12-19'
 demo: false
 ---
 
@@ -29,7 +29,9 @@ Like most websites, the hosting service keeps short technical logs of requests, 
 
 ## Cookies and browser storage
 
-The website sets no advertising, analytics or other non-essential cookies, and it loads no tracking scripts. Fonts and photos are served from the website itself.
+The website sets no advertising, analytics or other non-essential cookies. Fonts and photos are served from the website itself.
+
+To see how the website is used, we count visits with Vercel Web Analytics, a feature of our hosting service. It records which pages are viewed, the page or site a visitor came from, and the country, browser and type of device. It uses no cookies, does not follow you across other websites, and does not record what you type into forms. Visits are not linked to any one person.
 
 While you fill in "Plan my trip", your answers are kept in your browser's session storage, so they are not lost if you refresh the page. They stay on your device, are cleared as soon as you have prepared the request, and are removed by your browser when you close the tab.
 

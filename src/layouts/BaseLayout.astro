@@ -5,6 +5,7 @@ import textFont from '@fontsource-variable/figtree/files/figtree-latin-wght-norm
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import PageTransitions from '../components/motion/PageTransitions.astro';
+import Analytics from '@vercel/analytics/astro';
 import { DEMO } from '../config/env';
 import { site } from '../config/site';
 import defaultSharePhoto from '../assets/photos/rajasthan-1.jpg';
@@ -160,5 +161,7 @@ const shareImageUrl = origin && shareImage ? new URL(shareImage.src, origin).hre
   </head>
   <body class={bodyClass}>
     <slot />
+    {/* Vercel Web Analytics: cookieless visit counts, on the live site only (not demo or preview builds). */}
+    {!DEMO && <Analytics />}
   </body>
 </html>
