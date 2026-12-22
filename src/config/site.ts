@@ -594,6 +594,12 @@ export function whatsappHref(message?: string, phone?: Phone | null): string {
 }
 
 /**
+ * The name search engines should show above our results (user decision, 2026-12-23). It is the
+ * Google Business Profile name, so both match; the pages themselves keep the short displayName.
+ */
+export const searchName: string = shown(site.mapsListingName) ?? site.displayName;
+
+/**
  * "Open in Google Maps" link: the Maps URLs API search for the listing name plus the address,
  * so Google opens the agency's own listing. No map loads on the page and no API key is needed.
  */

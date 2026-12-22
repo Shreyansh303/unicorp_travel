@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { listedPhones, shown, site } from '../../src/config/site';
+import { listedPhones, searchName, shown, site } from '../../src/config/site';
 import { allRoutes, demoLegalRoutes, packageRoutes } from '../routes';
 
 // astro.config.mjs reads SITE_URL; without it pages must not invent canonical or OG URLs.
@@ -33,7 +33,17 @@ test.describe('every page', () => {
       await expect(og('og:description')).toHaveAttribute('content', description ?? '');
       await expect(og('og:type')).toHaveAttribute('content', /^(website|article)$/);
       await expect(og('og:locale')).toHaveAttribute('content', 'en_IN');
-      await expect(og('og:site_name')).toHaveAttribute('content', site.displayName);
+      await expect(og('og:site_name')).toHaveAttribute('content', searchName);
+      // Google reads the site name from WebSite structured data, on the home page only.
+      const webSite = page.locator('script[type="application/ld+json"]');
+      await expect(webSite).toHaveCount(siteUrl && path === '/' ? 1 : 0);
+      if (siteUrl && path === '/') {
+        expect(JSON.parse((await webSite.textContent()) ?? '')).toMatchObject({
+          '@type': 'WebSite',
+          name: searchName,
+          url: new URL('/', siteUrl).href,
+        });
+      }
       if (siteUrl) {
         const expected = new URL(path, siteUrl).href;
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', expected);
