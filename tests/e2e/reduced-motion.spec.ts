@@ -1,7 +1,7 @@
 /**
  * Reduced motion on every route: with `prefers-reduced-motion: reduce` nothing moves after load
  * or after scrolling to the bottom, and nothing inside <main> is left hidden or offset by a
- * reveal, an undrawn route line or a parallax frame.
+ * reveal.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { allRoutes } from '../routes';
@@ -31,29 +31,17 @@ function moving(page: Page) {
   );
 }
 
-/** Elements in <main> that a reveal, route line or parallax frame would hide or move. */
+/** Elements in <main> that a reveal would hide or move. */
 function hidden(page: Page) {
   return page.evaluate(() => {
     const found: string[] = [];
     const describe = (el: Element) => `${el.nodeName}.${String(el.getAttribute('class'))}`;
     const main = document.querySelector('main');
     if (!main) return ['no <main>'];
-    main
-      .querySelectorAll(
-        '[data-reveal], [data-stagger] > *, .reveal-armed, .parallax-inner, .hero-enter, .hero-pop',
-      )
-      .forEach((el) => {
-        const style = getComputedStyle(el);
-        if (style.opacity !== '1') found.push(`${describe(el)} opacity ${style.opacity}`);
-        if (style.transform !== 'none') found.push(`${describe(el)} transform ${style.transform}`);
-      });
-    main.querySelectorAll('.route-path').forEach((el) => {
-      const offset = parseFloat(getComputedStyle(el).strokeDashoffset);
-      if (offset !== 0) found.push(`${describe(el)} undrawn (${offset})`);
-    });
-    main.querySelectorAll('.route-marker').forEach((el) => {
-      const opacity = getComputedStyle(el).opacity;
-      if (opacity !== '1') found.push(`${describe(el)} opacity ${opacity}`);
+    main.querySelectorAll('[data-reveal], [data-stagger] > *, .reveal-armed').forEach((el) => {
+      const style = getComputedStyle(el);
+      if (style.opacity !== '1') found.push(`${describe(el)} opacity ${style.opacity}`);
+      if (style.transform !== 'none') found.push(`${describe(el)} transform ${style.transform}`);
     });
     return found;
   });
@@ -67,11 +55,6 @@ for (const route of [...allRoutes, '/no-such-page']) {
     // The hero photo crossfade never starts: one photo.
     expect(await page.locator('[data-hero-fade] [data-slide]').count()).toBeLessThanOrEqual(1);
     expect(await hidden(page), 'hidden or offset after load').toEqual([]);
-    // Reveals stay unarmed under reduced motion; check they were found, so the test is not vacuous.
-    if (route === '/holidays') {
-      expect(await page.locator('main [data-reveal], main .hero-enter').count()).toBeGreaterThan(0);
-    }
-
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(300);
     expect(await moving(page), 'running animations after scrolling').toEqual([]);

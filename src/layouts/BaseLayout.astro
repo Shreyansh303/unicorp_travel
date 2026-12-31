@@ -112,18 +112,6 @@ const webSite =
     )}
     {/* Preloaded, because a late font swap moves the first screen (CLS). */}
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
-    <script is:inline>
-      // Browsers without CSS scroll timelines draw scroll-linked route lines with GSAP. Flag
-      // them before first paint so those lines start undrawn instead of flashing fully drawn.
-      // Without JavaScript, or under reduced motion, the flag is never set and lines stay drawn.
-      if (
-        window.CSS &&
-        !CSS.supports('animation-timeline: view()') &&
-        matchMedia('(prefers-reduced-motion: no-preference)').matches
-      ) {
-        document.documentElement.classList.add('gsap-scroll');
-      }
-    </script>
     {/* Forms, filters and the trip planner need JavaScript; without it they are hidden and the
         direct routes (WhatsApp, call, email) that end every page remain. */}
     <noscript>

@@ -10,7 +10,7 @@
         "http://localhost/holidays/kerala-backwaters-and-hills/",
         "http://localhost/services/visa-passport/",
         "http://localhost/contact/",
-        "http://localhost/plan-my-trip/"
+        "http://localhost/holidays/plan-my-trip/"
       ],
       "numberOfRuns": 3,
       "settings": {

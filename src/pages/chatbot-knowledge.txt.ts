@@ -10,7 +10,7 @@ import {
   shown,
   site,
   weekdays,
-  desksFor,
+  staffDesks,
   whatsappHref,
   type Fact,
   type Phone,
@@ -84,7 +84,7 @@ const emails = [...new Set([shown(site.email), shown(site.floatingEmail)])].filt
 );
 if (emails.length > 0) add(`Email: ${emails.join('; ')}.`);
 
-const desks = [...desksFor('contact'), ...desksFor('visa-passport')];
+const desks = staffDesks();
 if (desks.length > 0) {
   label('Contact desks');
   for (const desk of desks) {

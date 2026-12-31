@@ -1,9 +1,9 @@
 ---
-question: 'Can you change or re-issue a ticket after it is booked?'
+question: 'How do you check fares and seat availability?'
 services:
   - air-ticketing
-order: 6
+order: 2
 demo: false
 ---
 
-Yes. We handle re-routing and re-issue of tickets. The change follows the rules of the airline and the other bodies concerned.
+We use the Galileo and Amadeus reservation systems, which show current fares and seats. We send you the options, and you select one.

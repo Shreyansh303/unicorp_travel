@@ -1,32 +1,34 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
-import PageHero from '../components/ui/PageHero.astro';
-import Section from '../components/ui/Section.astro';
-import Icon from '../components/ui/Icon.astro';
-import FactsBlock from '../components/ui/FactsBlock.astro';
+import Button from '../components/ui/Button.astro';
 import ContactDesks from '../components/ui/ContactDesks.astro';
+import Icon from '../components/ui/Icon.astro';
 import MapPanel from '../components/ui/MapPanel.astro';
+import PageBanner from '../components/ui/PageBanner.astro';
+import Section from '../components/ui/Section.astro';
+import Title from '../components/ui/Title.astro';
 import EnquirySection from '../components/forms/EnquirySection.astro';
 import {
-  desksFor,
   listedPhones,
   shown,
   site,
+  staffDesks,
   telHref,
   weekdays,
   whatsappHref,
   type Weekday,
 } from '../config/site';
-import { emailFor, greeting, mobile } from '../lib/enquiry';
+import { callHref, emailFor, greeting, mobile } from '../lib/enquiry';
 import { routes } from '../lib/routes';
+import meeting from '../assets/photos/corporate-meeting.jpg';
 
 const office = shown(site.offices.operating);
-const message = greeting('I would like to get in touch about a trip.');
-const officeIn = office ? ` in ${office.locality}` : '';
+const message = greeting('I would like to get in touch with your office.');
 const email = shown(site.email);
 const mailHref = emailFor('Travel enquiry');
 const phones = listedPhones();
-const desks = desksFor('contact');
+const desks = staffDesks();
+const photo = { src: meeting, alt: 'A long meeting table and chairs beside tall office windows' };
 
 // Hours render only when site.ts allows them to be shown, and only for days with both times.
 const hours = shown(site.hours);
@@ -48,450 +50,236 @@ const hourRows = hours
 
 <PageLayout
   title="Contact us"
-  description={`Phone, WhatsApp, email and the office address${officeIn}. Message us about a holiday, business travel or any travel service.`}
-  topic="a trip"
+  description={`Telephone, WhatsApp, email and office address for ${site.displayName}, with direct contacts for reservations, visas and accounts.`}
   message={message}
-  mood="corporate"
+  image={photo}
   noPhoneBar
-  enquiry={{
-    title: 'Not sure where',
-    accent: 'to start?',
-    text: 'Use the guided trip request: answer a few questions about your trip and send them to us in one go.',
-  }}
+  enquiry={false}
 >
-  <PageHero
+  <PageBanner
     title="Contact us"
-    eyebrow="Talk to a person"
-    lede="Message us on WhatsApp, call, email or visit the office. Tell us a little about the trip and we will take it from there."
+    lede="Call, email or message us, or visit our office. For a travel emergency, please call at any hour."
     crumbs={[{ label: 'Home', href: routes.home }, { label: 'Contact' }]}
-    mood="corporate"
-    compact
-  />
-
-  <Section
-    tone="sand"
-    mood="corporate"
-    aria-labelledby="ways-title"
-    class="sec-compact ways-section"
+    image={photo}
   >
+    {callHref && (
+      <Button href={callHref} iconStart="phone">
+        Call us
+      </Button>
+    )}
+    {mobile && (
+      <Button href={whatsappHref(message)} variant="secondary" iconStart="whatsapp" external>
+        WhatsApp
+      </Button>
+    )}
+  </PageBanner>
+
+  <Section tone="ink" aria-labelledby="ways-title">
     <h2 id="ways-title" class="sr-only">
-      Ways to reach us
+      Contact details
     </h2>
     <div class="contact-grid">
       <ul class="ways">
-        {mobile && (
-          <li class="way way-wa">
-            <span class="way-icon" aria-hidden="true">
-              <Icon name="whatsapp" size={24} />
-            </span>
-            <h3 class="t-h4">WhatsApp</h3>
-            <p class="t-muted">Send your plans, dates and questions in one chat.</p>
-            <a
-              class="way-link"
-              href={whatsappHref(message)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Chat on WhatsApp<span class="sr-only"> (opens in a new tab)</span>
-            </a>
-          </li>
-        )}
+        <li>
+          <Icon name="users" size={26} class="way-icon" />
+          <div>
+            <h3>New corporate accounts</h3>
+            <p>
+              <a href={routes.proposal}>Request a proposal</a>, and we will contact you to discuss
+              your requirements.
+            </p>
+          </div>
+        </li>
         {phones.length > 0 && (
-          <li class="way way-phone">
-            <span class="way-icon" aria-hidden="true">
-              <Icon name="phone" size={24} />
-            </span>
-            <h3 class="t-h4">Phone</h3>
-            <dl class="way-phones">
-              {phones.map((entry) => (
-                <div>
-                  <span class="way-icon way-icon-row" aria-hidden="true">
-                    <Icon name="phone" size={20} />
-                  </span>
-                  <dt>{entry.label}</dt>
-                  <dd>
+          <li>
+            <Icon name="phone" size={26} class="way-icon" />
+            <div>
+              <h3>Telephone</h3>
+              <ul class="phones">
+                {phones.map((entry) => (
+                  <li>
                     <a class="way-link" href={telHref(entry.phone)}>
                       {entry.phone.display}
                     </a>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+                    <span>{entry.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </li>
         )}
         {email && mailHref && (
-          <li class="way way-mail">
-            <span class="way-icon" aria-hidden="true">
-              <Icon name="mail" size={24} />
-            </span>
-            <h3 class="t-h4">Email</h3>
-            <p class="t-muted">Good for longer requests and company travel.</p>
-            <a class="way-link" href={mailHref}>
-              {email}
-            </a>
+          <li>
+            <Icon name="mail" size={26} class="way-icon" />
+            <div>
+              <h3>Email</h3>
+              <a class="way-link" href={mailHref}>
+                {email}
+              </a>
+            </div>
           </li>
         )}
         {hourRows.length > 0 && (
-          <li class="way way-hoursrow">
-            <h3 class="t-h4">Office hours</h3>
-            <dl class="way-hours">
-              {hourRows.map((row) => (
-                <div>
-                  <dt>{row.day}</dt>
-                  <dd>
-                    {row.value?.opens} to {row.value?.closes}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+          <li>
+            <Icon name="info" size={26} class="way-icon" />
+            <div>
+              <h3>Office hours</h3>
+              <dl class="hours">
+                {hourRows.map((row) => (
+                  <div>
+                    <dt>{row.day}</dt>
+                    <dd>
+                      {row.value?.opens} to {row.value?.closes}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </li>
         )}
       </ul>
       {office && (
-        <div class="visit">
-          <h3 class="t-h4 visit-title">Visit the office</h3>
-          <MapPanel address={office} compact />
+        <div>
+          <h3 class="sr-only">Office</h3>
+          <MapPanel address={office} />
         </div>
       )}
     </div>
   </Section>
 
   {desks.length > 0 && (
-    <Section tone="white" mood="corporate" aria-labelledby="who-title" class="sec-compact">
-      <div class="who-grid">
-        <div class="who-head">
-          <h2 id="who-title" class="t-h2">
-            Who to contact
-          </h2>
-          <p class="t-muted">
-            For a booking or a bill, reach the person who handles it. For anything else, use the
-            ways above.
-          </p>
-        </div>
-        <ContactDesks desks={desks} />
-      </div>
+    <Section tone="burgundy" aria-labelledby="desks-title">
+      <Title id="desks-title" class="t-h2" text="Department contacts" />
+      <p class="section-lede">
+        Please contact the relevant desk directly for reservations, visas or billing.
+      </p>
+      <ContactDesks desks={desks} />
     </Section>
   )}
 
   <EnquirySection
-    title="Or write to us"
-    accent="here."
-    intro="Send a question about a holiday, business travel or any travel service, then choose WhatsApp or email to send it. Or ask us to call you."
-    topic="a trip"
+    title="General enquiries"
+    intro="For questions other than a proposal request, please write to us with your contact details."
+    topic="your services"
+    message={message}
     formType="general"
     formTitle="Your question"
-    tone="paper"
-    mood="corporate"
   />
-
-  <Section tone="white" mood="corporate" aria-labelledby="facts-title" class="sec-compact">
-    <div class="facts-grid">
-      <h2 id="facts-title" class="t-h2">
-        Company details
-      </h2>
-      <FactsBlock />
-    </div>
-  </Section>
 </PageLayout>
 
 <style>
   .contact-grid {
     display: grid;
-    gap: var(--space-10);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-10) 5rem;
+    align-items: start;
   }
 
-  @media (min-width: 1024px) {
-    .contact-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-8);
-      align-items: start;
-    }
-  }
-
-  .ways {
+  .ways > li {
     display: grid;
-    gap: var(--space-4);
+    grid-template-columns: 2.75rem 1fr;
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--border);
   }
 
-  .way {
-    display: grid;
-    gap: var(--space-2);
-    justify-items: start;
-    padding: var(--space-6);
-    border-radius: var(--radius-sm);
-    background: var(--white);
-    box-shadow: inset 0 0 0 1px var(--sand-200);
+  .ways > li:first-child {
+    padding-top: 0;
+    border-top: 0;
   }
 
-  .way-icon {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    margin-bottom: var(--space-2);
-    border-radius: var(--radius-sm);
-    background: var(--ink);
-    color: var(--white);
+  .ways > li:last-child {
+    padding-bottom: 0;
   }
 
-  .way-wa .way-icon {
-    background: var(--red-600);
+  .ways :global(.way-icon) {
+    margin-top: 0.1rem;
+    color: var(--accent-text);
+  }
+
+  .ways h3 {
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+
+  .ways p {
+    max-width: 44ch;
+    margin-top: 0.3rem;
+    color: var(--text-muted);
+  }
+
+  .ways p a {
+    color: var(--text);
+    font-weight: var(--weight-medium);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .way-link {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
-    color: var(--ink);
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    font-weight: var(--weight-bold);
-    letter-spacing: -0.02em;
-    text-decoration: underline;
-    text-decoration-color: var(--red-600);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+    font-size: 1.125rem;
+    font-weight: var(--weight-medium);
+    text-decoration: none;
     overflow-wrap: anywhere;
   }
 
   .way-link:hover {
-    text-decoration-thickness: 4px;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
-  .way-phones,
-  .way-hours {
+  .phones {
+    margin-top: 0.2rem;
+  }
+
+  .phones li {
     display: grid;
-    gap: var(--space-2);
+    grid-template-columns: 8.75rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-4);
   }
 
-  .way-phones dt,
-  .way-hours dt {
+  .phones span,
+  .hours dt {
+    color: var(--text-muted);
     font-size: var(--text-sm);
-    color: var(--stone-600);
   }
 
-  .visit {
-    display: grid;
+  .phones .way-link {
+    white-space: nowrap;
+  }
+
+  .hours div {
+    display: flex;
+    justify-content: space-between;
     gap: var(--space-4);
   }
 
-  .who-grid {
-    display: grid;
-    gap: var(--space-6);
+  @media (min-width: 48em) {
+    .phones li {
+      grid-template-columns: 11.5rem minmax(0, 1fr);
+    }
   }
 
-  .who-head {
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
-  }
-
-  .facts-grid {
-    display: grid;
-    gap: var(--space-8);
-  }
-
-  .way-icon-row {
-    display: none;
-  }
-
-  /*
-   * Phones: the ways to reach us are 64px rows with hairlines and an arrow; the whole row is the
-   * link. Visit comes after Email, the hours follow as a small list. Colour and radius as before.
-   */
-  @media (max-width: 767.98px) {
+  @media (max-width: 63.9375em) {
     .contact-grid {
-      gap: 0;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 47.9375em) {
+    .ways > li {
+      grid-template-columns: 2.4rem 1fr;
+      padding-block: 1.25rem;
     }
 
-    .ways {
-      display: contents;
-    }
-
-    .way {
-      position: relative;
-      order: 1;
-      display: grid;
-      grid-template-columns: 2.5rem minmax(0, 1fr);
-      column-gap: var(--space-4);
-      align-items: center;
-      align-content: center;
-      min-height: 4rem;
-      padding: var(--space-2) 2rem var(--space-2) 0;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
-      border-top: 1px solid var(--stone-300);
-    }
-
-    .way-phone {
-      order: 2;
-      display: block;
-      padding: 0;
-      border-top: 0;
-    }
-
-    .way-mail {
-      order: 3;
-    }
-
-    .visit {
-      order: 4;
-    }
-
-    .way-hoursrow {
-      order: 5;
-    }
-
-    .way .way-icon {
-      grid-row: 1 / span 2;
-      width: 2.5rem;
-      height: 2.5rem;
-      margin: 0;
-      border-radius: 50%;
-    }
-
-    .way-phone > .way-icon {
-      display: none;
-    }
-
-    /* Each number is its own row, so the "Phone" heading is read out but not shown. */
-    .way-phone > .t-h4 {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    .way-icon-row {
-      display: grid;
-    }
-
-    .way > .t-h4,
-    .way-phones dt {
-      grid-column: 2;
-      font-family: var(--font-text);
-      font-size: var(--text-sm);
-      font-weight: var(--weight-medium);
-      letter-spacing: 0;
-      line-height: 1.2;
-      color: var(--stone-600);
-    }
-
-    .way > .t-muted {
-      display: none;
+    .ways h3 {
+      font-size: 1.125rem;
     }
 
     .way-link {
-      grid-column: 2;
-      min-height: 0;
       font-size: 1.0625rem;
-      line-height: 1.3;
-      text-decoration: none;
-    }
-
-    /* The link covers the row; the arrow is a drawn chevron at its right edge. */
-    .way-link::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-    }
-
-    .way-link::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      right: 0.375rem;
-      width: 0.625rem;
-      height: 0.625rem;
-      border-top: 2px solid var(--ink);
-      border-right: 2px solid var(--ink);
-      transform: translateY(-50%) rotate(45deg);
-    }
-
-    .way-link:focus-visible {
-      outline: none;
-    }
-
-    .way-link:focus-visible::before {
-      outline: 3px solid var(--ink);
-      outline-offset: -3px;
-    }
-
-    .way-phones {
-      width: 100%;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-    }
-
-    .way-phones > div {
-      position: relative;
-      display: grid;
-      grid-template-columns: 2.5rem minmax(0, 1fr);
-      column-gap: var(--space-4);
-      align-items: center;
-      align-content: center;
-      min-height: 4rem;
-      padding: var(--space-2) 2rem var(--space-2) 0;
-      border-top: 1px solid var(--stone-300);
-    }
-
-    .way-phones .way-icon-row {
-      grid-row: 1 / span 2;
-      width: 2.5rem;
-      height: 2.5rem;
-      border-radius: 50%;
-    }
-
-    .way-phones dt,
-    .way-phones dd {
-      grid-column: 2;
-    }
-
-    .visit {
-      gap: var(--space-3);
-      padding-block: var(--space-4);
-      border-top: 1px solid var(--stone-300);
-    }
-
-    .visit-title {
-      font-family: var(--font-text);
-      font-size: var(--text-sm);
-      font-weight: var(--weight-medium);
-      letter-spacing: 0;
-      color: var(--stone-600);
-    }
-
-    /* Office hours: a small two-column list under the rows. */
-    .way-hoursrow {
-      display: block;
-      min-height: 0;
-      padding: var(--space-4) 0 0;
-      border-top: 1px solid var(--stone-300);
-    }
-
-    .way-hoursrow > .t-h4 {
-      margin-bottom: var(--space-2);
-    }
-
-    .way-hours {
-      gap: var(--space-1);
-      font-size: var(--text-sm);
-    }
-
-    .way-hours > div {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--space-4);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .facts-grid {
-      grid-template-columns: 5fr 7fr;
-      gap: var(--space-16);
     }
   }
 </style>

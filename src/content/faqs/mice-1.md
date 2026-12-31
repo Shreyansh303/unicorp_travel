@@ -1,9 +1,9 @@
 ---
-question: 'What kinds of events do you handle?'
+question: 'What types of events do you plan?'
 services:
   - mice
 order: 1
 demo: false
 ---
 
-We handle travel and stays for meetings, incentive trips, conferences and company events. Tell us the purpose, size and dates, and we will say how we can help.
+We arrange travel and accommodation for meetings, incentive trips, conferences and company events. Share the purpose, size and dates, and we will advise on how we can assist.

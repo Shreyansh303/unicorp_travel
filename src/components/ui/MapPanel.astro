@@ -38,7 +38,6 @@ const { address, compact = false, class: className } = Astro.props;
       <path d="M-20 320 C200 300 420 330 640 300" />
       <path d="M540 -20 C520 120 560 260 540 380" />
     </g>
-    <path class="map-route" d="M40 330 C140 300 200 250 260 230 S320 190 330 178" />
     <circle class="map-dot" cx="330" cy="176" r="10"></circle>
   </svg>
   <div class="map-copy">
@@ -60,7 +59,7 @@ const { address, compact = false, class: className } = Astro.props;
     display: grid;
     overflow: hidden;
     border-radius: var(--radius-sm);
-    background: var(--bg);
+    background: var(--surface);
     color: var(--text);
   }
 
@@ -87,22 +86,15 @@ const { address, compact = false, class: className } = Astro.props;
   }
 
   .map-roads path {
-    stroke: var(--stone-800);
+    stroke: #413630;
     stroke-width: 18;
     stroke-linecap: round;
   }
 
   .map-lanes path {
-    stroke: var(--stone-800);
+    stroke: #413630;
     stroke-width: 6;
     stroke-linecap: round;
-  }
-
-  .map-route {
-    stroke: var(--red-600);
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-dasharray: 2 12;
   }
 
   .map-dot {

@@ -1,245 +1,121 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
-import PageHero from '../components/ui/PageHero.astro';
-import Section from '../components/ui/Section.astro';
-import Button from '../components/ui/Button.astro';
-import ServiceCard from '../components/ui/ServiceCard.astro';
-import FactsBlock from '../components/ui/FactsBlock.astro';
 import BadgeRow from '../components/ui/BadgeRow.astro';
-import HowItWorks from '../components/ui/HowItWorks.astro';
+import Button from '../components/ui/Button.astro';
+import ContactDesks from '../components/ui/ContactDesks.astro';
+import FactsBlock from '../components/ui/FactsBlock.astro';
+import PageBanner from '../components/ui/PageBanner.astro';
+import PhotoSplit from '../components/ui/PhotoSplit.astro';
 import RecognitionTimeline from '../components/ui/RecognitionTimeline.astro';
-import { shown, site } from '../config/site';
+import Section from '../components/ui/Section.astro';
+import Title from '../components/ui/Title.astro';
+import ProposalSection from '../components/forms/ProposalSection.astro';
+import { site, staffDesks } from '../config/site';
+import { proposalMessage } from '../lib/enquiry';
 import { routes } from '../lib/routes';
 import indiaGate from '../assets/photos/about-delhi-ncr.jpg';
+import meeting from '../assets/photos/corporate-meeting.jpg';
 
-const directors = shown(site.directors) ?? [];
-const office = shown(site.offices.operating);
-const where = office ? ` in ${office.locality}` : '';
-
-const groups = Object.fromEntries(site.services.map((group) => [group.id, group]));
-
-const cards = [
-  {
-    title: groups['leisure']?.name ?? 'Leisure travel',
-    text: 'Domestic and international holidays for couples, families and groups.',
-    href: routes.holidays,
-    tone: 'red',
-  },
-  {
-    title: groups['corporate']?.name ?? 'Corporate travel',
-    text: 'Bookings for company travellers, checked against the company’s travel policy.',
-    href: routes.corporate,
-    tone: 'ink',
-  },
-  {
-    title: groups['related']?.name ?? 'Travel-related services',
-    text: 'Air tickets, visas and passports, hotels, forex, insurance, cruises, MICE, cars and coaches, international rail and FRRO help.',
-    href: routes.services,
-    tone: 'white',
-  },
-] as const;
-
-const steps = [
-  {
-    title: 'You tell us',
-    text: 'Where, when, who is travelling and roughly what you want to spend. A rough idea is enough to start.',
-  },
-  {
-    title: 'We propose',
-    text: 'We come back with a plan and a price: an itinerary for a holiday, or a setup for a company’s travel.',
-  },
-  {
-    title: 'You decide',
-    text: 'Ask for changes until it suits you. Nothing is booked until you say yes.',
-  },
-  {
-    title: 'We arrange it',
-    text: 'We make the bookings and send your documents before you leave.',
-  },
-];
+const photo = {
+  src: indiaGate,
+  alt: 'India Gate in New Delhi against a pink and purple sky',
+  focus: 'center' as const,
+};
+const desks = staffDesks();
 ---
 
 <PageLayout
   title="About us"
-  description={`${site.displayName} is a travel agency${where} for holidays, business travel and the visas, forex and bookings around a trip.`}
-  topic="your company"
-  mood="corporate"
-  enquiry={{ title: 'Start with', accent: 'a conversation.', next: 'contact' }}
+  description={`${site.displayName} is an IATA accredited travel management company for businesses. View our team, memberships and company details.`}
+  message={proposalMessage}
+  image={photo}
+  enquiry={false}
 >
-  <PageHero
+  <PageBanner
     title={`About ${site.displayName}`}
-    eyebrow="Who we are"
-    lede={`We are a travel agency${where}. We plan holidays in India and abroad for families, couples and groups, and look after travel for companies, from hotels, cars and rail tickets to meetings and events. We also handle the paperwork that comes with a trip: visas and passports, foreign exchange, travel insurance and FRRO assistance. Every plan starts with a conversation, and nothing is booked until you agree.`}
+    lede={`${site.displayName} is a travel management company. Most of our work is for companies: travel for their employees, arrangements for their visitors, and their meetings and events. We also plan holidays for families, couples and groups.`}
     crumbs={[{ label: 'Home', href: routes.home }, { label: 'About' }]}
-    image={{ src: indiaGate, alt: 'India Gate in New Delhi against a pink and purple sky' }}
-    mood="corporate"
-    compact
+    image={photo}
   >
-    <Button href={routes.contact} size="lg" iconEnd="arrow-right" class="hero-contact">
+    <Button href="#proposal">Request a proposal</Button>
+    <Button href={routes.contact} variant="secondary">
       Contact us
     </Button>
-  </PageHero>
+  </PageBanner>
 
-  <Section tone="sand" mood="corporate" aria-labelledby="what-title" class="sec-compact">
-    <div data-reveal class="section-head">
-      <h2 id="what-title" class="t-h2">
-        What we do
-      </h2>
+  <PhotoSplit
+    id="approach"
+    title="Our approach"
+    image={{ src: meeting, alt: 'A long meeting table and chairs beside tall office windows' }}
+  >
+    <div class="approach">
       <p>
-        One team works across holidays, business travel and the services around them, so you can
-        bring us the whole trip or just one part of it.
+        We aim to understand each client’s requirements and to keep up with them as they change. We
+        work within the client’s travel rules, and every booking receives individual attention,
+        whether it is a single domestic ticket or a conference abroad.
+      </p>
+      <p>
+        Our staff are listed below by name, with direct numbers for reservations, visas and
+        accounts.
       </p>
     </div>
-    <ul class="what-grid">
-      {cards.map((card) => (
-        <li>
-          <ServiceCard title={card.title} text={card.text} href={card.href} tone={card.tone} />
-        </li>
-      ))}
-    </ul>
-  </Section>
+  </PhotoSplit>
 
-  <Section tone="white" mood="corporate" aria-labelledby="how-title" class="sec-compact">
-    <div data-reveal class="section-head">
-      <h2 id="how-title" class="t-h2">
-        How we work
-      </h2>
-      <p>The same four steps, whether it is a weekend away or a year of business trips.</p>
-    </div>
-    <HowItWorks steps={steps} list />
+  {desks.length > 0 && (
+    <Section tone="paper" aria-labelledby="team-title">
+      <Title id="team-title" class="t-h2" text="Our team" />
+      <ContactDesks desks={desks} />
+    </Section>
+  )}
+
+  <Section tone="ink" aria-labelledby="badges-title">
+    <Title id="badges-title" class="t-h2" text="Accreditations and memberships" />
+    <BadgeRow />
   </Section>
 
   {site.recognitions.length > 0 && (
-    <Section tone="ink" mood="corporate" aria-labelledby="recognition-title" class="sec-compact">
-      <div data-reveal class="rec-head">
-        <p class="t-eyebrow">Recognition</p>
-        <h2 id="recognition-title" class="t-h2">
-          Recognised by our partners
-        </h2>
-        <p>
-          Certificates and awards from IATA and from the airlines and travel partners we work with.
-        </p>
-      </div>
+    <Section tone="burgundy" aria-labelledby="recognition-title">
+      <Title id="recognition-title" class="t-h2" text="Certificates and awards" />
       <RecognitionTimeline />
     </Section>
   )}
 
-  <Section tone="paper" mood="corporate" aria-labelledby="facts-title" class="sec-compact">
+  <Section tone="ink" aria-labelledby="facts-title">
     <div class="facts-grid">
-      <div class="facts-head">
-        <h2 id="facts-title" class="t-h2">
-          Company details
-        </h2>
-        <p class="t-muted">The registered details of the company behind {site.displayName}.</p>
-        {directors.length > 0 && (
-          <div class="directors">
-            <h3 class="t-h4">Who runs it</h3>
-            <ul class="directors-list">
-              {directors.map((director) => (
-                <li>
-                  <span class="director-name">{director.name}</span>, {director.title}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      <Title id="facts-title" class="t-h2" text="Company details" />
       <FactsBlock />
     </div>
-    <div class="facts-badges">
-      <BadgeRow />
-    </div>
   </Section>
+
+  <ProposalSection text="Share your travel requirements with us, or call to discuss them first." />
 </PageLayout>
 
 <style>
-  .rec-head {
-    display: grid;
-    gap: var(--space-3);
-    margin-bottom: var(--space-10);
-  }
-
-  .rec-head .t-eyebrow {
-    color: var(--red-300);
-  }
-
-  .rec-head > p:last-child {
-    max-width: 36rem;
-    color: var(--text-muted);
-  }
-
-  @media (min-width: 1024px) {
-    .rec-head {
-      margin-bottom: var(--space-12);
-    }
-  }
-
-  .what-grid {
+  .approach {
     display: grid;
     gap: var(--space-4);
-  }
-
-  @media (min-width: 1024px) {
-    .what-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-5);
-    }
-  }
-
-  .what-grid li {
-    display: grid;
-  }
-
-  /* Phones: the contact link is in the bottom bar and the band; the cards are tighter. */
-  @media (max-width: 767.98px) {
-    :global(.hero-contact) {
-      display: none;
-    }
-
-    .what-grid {
-      gap: var(--space-3);
-    }
-
-    .what-grid :global(.svc-card) {
-      gap: var(--space-2);
-      padding: var(--space-5);
-    }
-
-    .what-grid :global(.svc-title) {
-      font-size: var(--text-xl);
-    }
+    margin-top: 1.4rem;
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    text-wrap: pretty;
   }
 
   .facts-grid {
     display: grid;
-    gap: var(--space-8);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--space-6) 5rem;
+    align-items: start;
   }
 
-  .facts-head {
-    display: grid;
-    gap: var(--space-4);
-    align-content: start;
-  }
-
-  /* A wrapper, so the page's scoped style reaches it (it would not on the component itself). */
-  .facts-badges {
-    margin-top: var(--space-12);
-  }
-
-  .directors {
-    display: grid;
-    gap: var(--space-2);
-    margin-top: var(--space-4);
-  }
-
-  .director-name {
-    font-weight: var(--weight-bold);
-  }
-
-  @media (min-width: 1024px) {
+  @media (max-width: 63.9375em) {
     .facts-grid {
-      grid-template-columns: 5fr 7fr;
-      gap: var(--space-16);
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 47.9375em) {
+    .approach {
+      font-size: 1.0625rem;
     }
   }
 </style>

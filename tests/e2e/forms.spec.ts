@@ -463,21 +463,18 @@ test.describe('callback form', () => {
   });
 });
 
-test.describe('FAQ accordions beside the new forms', () => {
+test.describe('questions beside the forms', () => {
   for (const path of ['/services/visa-passport', '/services/hotels']) {
-    test(`${path}: buttons with aria-expanded, operable by keyboard`, async ({ page }) => {
+    test(`${path}: closed at the start, operable by keyboard`, async ({ page }) => {
       await open(page, path);
-      const button = page.locator('main [data-accordion-button]').first();
-      const panel = page.locator(`#${await button.getAttribute('aria-controls')}`);
-      await expect(button).toHaveAttribute('aria-expanded', 'false');
-      await expect(panel).toBeHidden();
-      await button.focus();
+      const question = page.locator('.faq-list details').first();
+      const answer = question.locator('.faq-answer');
+      await expect(answer).toBeHidden();
+      await question.locator('summary').focus();
       await page.keyboard.press('Enter');
-      await expect(button).toHaveAttribute('aria-expanded', 'true');
-      await expect(panel).toBeVisible();
+      await expect(answer).toBeVisible();
       await page.keyboard.press('Space');
-      await expect(button).toHaveAttribute('aria-expanded', 'false');
-      await expect(panel).toBeHidden();
+      await expect(answer).toBeHidden();
     });
   }
 });
@@ -490,6 +487,6 @@ test('without JavaScript the forms are hidden and the direct routes remain', asy
   await page.goto('/services/visa-passport');
   await expect(page.locator('form[data-enquiry-form]').first()).toBeHidden();
   await expect(page.locator('.form-nojs').first()).toBeVisible();
-  await expect(page.locator('[data-enquiry] a[href^="https://wa.me/"]')).toBeVisible();
+  await expect(page.locator('.enquire-direct a[href^="https://wa.me/"]')).toBeVisible();
   await context.close();
 });

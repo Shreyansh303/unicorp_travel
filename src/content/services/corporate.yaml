@@ -1,5 +1,7 @@
 slug: 'corporate'
 title: 'Corporate travel'
+# The page's H1.
+heading: 'Corporate travel management, from request to invoice'
 category: 'corporate'
 order: 1
 summary: 'Travel management for companies: policy-based bookings, live fares, invoices sent with the tickets, and emergency support at any hour.'

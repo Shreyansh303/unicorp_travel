@@ -207,7 +207,7 @@ test.describe('holiday filters', () => {
     await page.goBack();
     await expect(empty).toBeVisible();
     await empty.getByRole('link', { name: 'Plan my trip' }).click();
-    await page.waitForURL('**/plan-my-trip');
+    await page.waitForURL('**/holidays/plan-my-trip');
     await expect(page.locator('h1')).toContainText('Plan my');
   });
 

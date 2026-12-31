@@ -19,7 +19,7 @@ const Heading = `h${headingLevel}` as 'h3' | 'h4';
 {desks.length > 0 && (
   <div class:list={['desks', className]}>
     {desks.map((desk) => (
-      <section class="desk" aria-labelledby={`desk-${desk.id}`} data-desk={desk.id}>
+      <section class="desk on-light" aria-labelledby={`desk-${desk.id}`} data-desk={desk.id}>
         <Heading id={`desk-${desk.id}`} class="desk-title">
           {desk.name}
         </Heading>
@@ -46,22 +46,18 @@ const Heading = `h${headingLevel}` as 'h3' | 'h4';
   .desks {
     display: grid;
     gap: var(--space-4);
+    margin-top: var(--space-8);
   }
 
+  /* Two desks side by side; an odd first one (management) and a desk on its own fill the row. */
   @media (min-width: 768px) {
     .desks {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-5);
     }
-  }
 
-  @media (min-width: 1024px) {
-    .desks {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .desks:has(> .desk:only-child) {
-      grid-template-columns: minmax(0, 1fr);
+    .desk:first-child:nth-last-child(odd) {
+      grid-column: 1 / -1;
     }
   }
 
@@ -73,7 +69,6 @@ const Heading = `h${headingLevel}` as 'h3' | 'h4';
     border-radius: var(--radius-sm);
     background: var(--white);
     box-shadow: inset 0 0 0 1px var(--sand-200);
-    color: var(--ink);
   }
 
   .desk-title {
@@ -86,28 +81,15 @@ const Heading = `h${headingLevel}` as 'h3' | 'h4';
     font-size: var(--text-sm);
   }
 
-  /* Management sits on top across the full width, its people side by side on wider screens. */
-  @media (min-width: 768px) {
-    .desk[data-desk='management'] {
-      grid-column: 1 / -1;
-    }
-
-    .desk[data-desk='management'] .desk-people {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--space-8);
-    }
-  }
-
   .desk-people {
     display: grid;
     gap: var(--space-3);
   }
 
-  @media (min-width: 768px) {
-    .desk:only-child .desk-people {
+  @media (min-width: 1024px) {
+    .desk-people {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-5);
+      gap: var(--space-5) var(--space-6);
     }
   }
 

@@ -13,13 +13,17 @@ Confirmed with the user on 2026-10-18 (M0).
 
 | Decision | Choice |
 |---|---|
-| Stack | Astro with React islands, as in section 2: Tailwind CSS, Motion, GSAP with ScrollTrigger, optional Lenis, Zod content collections, Playwright with axe, Lighthouse budget. Next.js is not used. |
+| Stack | Astro with React islands, as in section 2: Tailwind CSS, Motion, optional Lenis, Zod content collections, Playwright with axe, Lighthouse budget. Next.js is not used. |
 | Display name | "Unicorp Travel", everywhere. The legal name appears only in the facts block (F-09) and the footer. |
 | Creative direction | "The journey" route-line direction from section 6. M2 mocks 2 or 3 variations of it for the user to pick from. |
 | Visual direction (M2) | Mock C "Monsoon" (warm, expressive, holiday-first; Bricolage Grotesque and Figtree; route line looping through arched photos), recoloured to Unicorp's brand colours: mainly red, black and white. The reference red is `#ED0000`, the dominant colour on the old site. Chosen by the user on 2026-10-18. |
-| Hero photos (after M6) | /holidays, /services and /plan-my-trip get a slow crossfade of photos in the hero, about 5 s per photo, without a pause button (the user removed it on 2026-10-19, accepting that this falls short of WCAG 2.2.2). This is the only exception to the no-carousel rule in section 6. Requested by the user on 2026-10-19. |
+| Hero photos (after M6) | /holidays, /services and the trip planner get a slow crossfade of photos in the hero, about 5 s per photo, without a pause button (the user removed it on 2026-10-19, accepting that this falls short of WCAG 2.2.2). This is the only exception to the no-carousel rule in section 6. Requested by the user on 2026-10-19. |
 | Home hero photos (mobile redesign) | Home gets the same crossfade at every width: Udaipur, Kerala backwaters, Tegalalang (Bali), Marina Bay (Singapore) and the Swiss Alps, each with a destination chip that changes with the photo. Only photos whose location the credits confirm are captioned. Requested by the user on 2026-10-21. |
-| Corporate-first redesign (2026-12) | The client's business is mainly corporate travel, so Home, the menu and the main call to action ("Request a proposal") now speak to companies; holidays stay as a section of the site. This replaces "Monsoon" and the route line on the pages rebuilt so far (Home, /corporate-travel, /request-a-proposal, header, footer, contact buttons): near-black, burgundy, ivory and the brand red, heavy sans-serif headings that end in a red dot, one full-width photo at the top (no slideshow on Home). The other pages keep their old layout in the new colours until they are rebuilt. The wording is the approved draft 2 (formal). The travel implant service is not offered (client). |
+| Corporate-first redesign (2026-12) | The client's business is mainly corporate travel, so Home, the menu and the main call to action ("Request a proposal") now speak to companies; holidays stay as a section of the site. This replaces "Monsoon" on every page: near-black, burgundy, ivory and the brand red, heavy sans-serif headings that end in a red dot, a photo at the top (no slideshow on Home). The wording is the approved draft 2 (formal). The travel implant service is not offered (client). |
+| Same first screen on every page (2026-12-31) | Every page opens like Home: a full-screen photo that darkens towards the title, text and buttons (`PageBanner`), including the legal pages, the proposal form and the 404 page. The sections below follow Home's rhythm: near-black and burgundy first, with a few light sections (vehicles, team, questions, forms). Requested by the user. |
+| No route line (2026-12-31) | The red route line, its map pin and its dotted versions are gone from the whole site, with their animation, the parallax image and the GSAP library. The user found the line not professional enough. This ends the "journey" motif of section 6. |
+| Meetings and events, Clients (2026-12-31) | They have no pages of their own for now: the menu leads to /services/mice and to the client logos on Home. |
+| Trip planner address (2026-12-31) | The planner is a page of the holidays section, /holidays/plan-my-trip. The old address /plan-my-trip redirects to it. |
 | Typeface (2026-12) | Satoshi for everything, as in the approved mock-up. Its licence (Fontshare, ITF Free Font Licence) allows only the original file, so it is not subset or converted, and the GitHub repository has to be private. Satoshi has no rupee sign; the browser takes ₹ from the device's own font. |
 | Sample content labels | Sample content (`demo: true`) is no longer labelled on the page (user decision, 2026-10-25). It stays blocked from production by the `DEMO=false` build failure. |
 | Preview hosting | Vercel. `X-Robots-Tag` set in `vercel.json`, driven by the `DEMO` flag. The user signs in to the Vercel CLI; deploys happen only with the user's approval. |
@@ -50,8 +54,7 @@ Use a static-first site with interactive "islands". The old site's main technica
 | Framework | **Astro** with **React** islands | Ships zero JS by default; interactive parts (filters, multi-step form) hydrate only where used. Built-in view transitions and content collections. |
 | Styling | **Tailwind CSS** with design tokens as CSS variables | Fast iteration; tokens keep the design system consistent. |
 | Component motion | **Motion** (`motion` package) | Declarative React animations for islands: layout, presence, gestures. |
-| Scroll storytelling | **GSAP** with ScrollTrigger | Timeline and scroll-linked sequences for hero and section storytelling. |
-| Smooth scroll | **Lenis** (optional) | Smooth scrolling that works with ScrollTrigger; disable under reduced motion. |
+| Smooth scroll | **Lenis** (optional) | Smooth scrolling; disable under reduced motion. |
 | Page transitions | Astro view transitions | Native cross-page transitions without a single-page-app router. |
 | Content | Astro content collections, validated with **Zod** schemas | Packages, services and FAQs as typed data files; build fails on bad data. |
 | Testing | **Playwright** + **@axe-core/playwright**; **Lighthouse** CI budget | End-to-end checks, automated accessibility and performance budgets. |
@@ -66,7 +69,6 @@ Latest stable versions on npm on 2026-10-18 (for reference; use the then-current
 | react | 19.3.1 | MIT |
 | tailwindcss | 4.3.3 | MIT |
 | motion | 14.3.0 | MIT |
-| gsap | 3.15.0 | GSAP Standard "no charge" licence (read https://gsap.com/standard-license before use) |
 | lenis | 1.3.27 | MIT |
 | zod | 4.6.7 | MIT |
 | @playwright/test | 1.64.1 | Apache-2.0 |
@@ -141,7 +143,7 @@ Services, as listed on the old site (rewrite all copy; P-04, P-07):
 
 ## 6. Design and motion direction
 
-**Creative direction (proposal; refine in M2).** "The journey": a route-line motif, a thin animated path drawn between destinations, runs through the site. It draws on scroll in the hero, links the steps of "Plan my trip", and traces the day-wise itinerary on package pages. Big editorial photography, confident typography and generous space. Two distinct moods share one system: calm and precise for corporate pages, warm and vivid for holidays.
+**Creative direction (corporate-first redesign, 2026-12).** Calm and businesslike: a full-screen photo at the top of every page, near-black and burgundy sections with a few light ones, heavy sans-serif headings that end in a red dot, and brand red kept for buttons and small accents. No decorative lines or pins. The earlier "journey" direction with its animated route line was dropped by the user on 2026-12-31.
 
 **Design system (build before pages):**
 - Tokens as CSS variables: colour (brand, neutrals, semantic), type scale, spacing, radii, shadows, and **motion tokens** (durations, easings, stagger).
@@ -150,12 +152,11 @@ Services, as listed on the old site (rewrite all copy; P-04, P-07):
 - A `/styleguide` route in the demo that shows every token and component in every state.
 
 **Motion rules (non-negotiable):**
-- Animate only `transform` and `opacity` (plus SVG stroke for the route line). No layout-shifting animation; CLS under 0.1.
+- Animate only `transform` and `opacity`. No layout-shifting animation; CLS under 0.1.
 - The LCP element (hero heading or image) is visible immediately in HTML; animation decorates it and never delays it (the old site hid hero text until the slider script ran: P-28).
-- Respect `prefers-reduced-motion`: replace movement with fades or no animation, and turn off smooth scroll and parallax.
-- No auto-advancing carousel or slider, with one exception: the hero photo crossfade on /holidays, /services and /plan-my-trip (user decision, 2026-10-19; Home lost it in the corporate-first redesign). It is a slow opacity crossfade between a few photos, about 5 s per photo. At the user's request it has no pause button, which falls short of WCAG 2.2.2 (pause, stop, hide); reduced motion and keyboard focus inside the hero stop it. The first photo is in the HTML and is the LCP image, and the other photos load after first paint. Under reduced motion the crossfade never starts and the first photo stays. It pauses while the tab is hidden and while keyboard focus is inside the hero. On phones the offer and the call to action come before the photos. Any other carousel still needs visible controls and a pause button (P-24).
+- Respect `prefers-reduced-motion`: replace movement with fades or no animation, and turn off smooth scroll. No parallax.
+- No auto-advancing carousel or slider, with one exception: the hero photo crossfade on /holidays, /services and /holidays/plan-my-trip (user decision, 2026-10-19; Home lost it in the corporate-first redesign). It is a slow opacity crossfade between a few photos, about 5 s per photo. At the user's request it has no pause button, which falls short of WCAG 2.2.2 (pause, stop, hide); reduced motion and keyboard focus inside the hero stop it. The first photo is in the HTML and is the LCP image, and the other photos load after first paint. Under reduced motion the crossfade never starts and the first photo stays. It pauses while the tab is hidden and while keyboard focus is inside the hero. On phones the offer and the call to action come before the photos. Any other carousel still needs visible controls and a pause button (P-24).
 - Second exception (user decision, 2026-10-30): the client logo row "Our clients" on Home and /corporate-travel, a single row of logos that scrolls slowly and continuously (CSS transform only, 70 s per loop). It has no buttons: the user removed the pause button on 2026-10-31, accepting that this falls short of WCAG 2.2.2, and the approved redesign has no Next button. It pauses while the pointer is over it. Under reduced motion it is a static wrapped grid. Clients without a usable logo are left out of the row (they stay in `site.ts`). Logos are lazy-loaded, below the fold, and never the LCP element; the duplicate set that makes the loop seamless is `aria-hidden`.
-- Load GSAP and ScrollTrigger only on pages that use them, and only after first paint.
 - Interactions respond within 100 ms; INP under 200 ms.
 
 **Responsive:** design mobile-first at 375 px, then 768, 1024 (the old site broke at 1024 px: P-22), 1366 and 1920. On phones the offer and the call to action come before any decorative hero (P-21).
@@ -182,7 +183,7 @@ Work through the milestones in order. Each ends with its checks passing; do not 
 ### M2. Design system and art direction
 - 2 or 3 visual directions as static mock pages (home hero plus one inner page); the user picks one.
 - Implement tokens, typography and components; build `/styleguide`.
-- Motion primitives: Reveal-on-scroll, Stagger, RouteLine (SVG path draw), Parallax image, Page transition. All honour reduced motion.
+- Motion primitives: Reveal-on-scroll, Stagger, Page transition (the route line and the parallax image were removed on 2026-12-31). All honour reduced motion.
 - **Done when:** the styleguide passes axe with zero violations, keyboard focus is visible on every interactive component, and the user approves the direction.
 
 ### M3. Content model and sample content
@@ -197,18 +198,18 @@ Site map:
 | Route | Page |
 |---|---|
 | `/` | Home, for companies: offer, client logos and memberships, services, how we work, what we provide, events, points of contact, questions, proposal form |
-| `/about` | About: who we are, how we work, facts block (F-09) |
+| `/about` | About: our approach, team, memberships, certificates and awards, company details (F-09), proposal form |
 | `/corporate-travel` | Corporate travel offer, with the proposal form (F-01) |
 | `/request-a-proposal` | The proposal form for companies, with the next steps (F-01) |
 | `/holidays` | Package listing with filters (F-03, F-04) |
 | `/holidays/[slug]` | Package detail (F-03) |
-| `/services` | Travel-related services overview |
+| `/services` | Services for companies, then for personal travel, with the proposal form |
 | `/services/[slug]` | One page per service: visa and passport, hotels, forex, insurance, cruises, MICE, car and coach, rail, FRRO; each with a form (F-01) and FAQs (F-10) |
-| `/plan-my-trip` | Guided request (F-13) |
+| `/holidays/plan-my-trip` | Guided request (F-13); `/plan-my-trip` redirects here |
 | `/contact` | Contact details, hours, map link, callback form (F-02, F-15) |
 | `/faqs` | All FAQs (F-10) |
 | `/privacy`, `/terms` | Legal drafts (F-14) |
-| `/404` | Helpful not-found page with search-free navigation to services and holidays |
+| `/404` | Not-found page with links to the main pages |
 
 - Each page: one H1, a unique title and meta description, Open Graph tags (P-34 to P-37).
 - **Done when:** every route renders, the link checker finds zero broken or `#` links (P-08, P-14, P-18), and each page has an enquiry route (P-15).

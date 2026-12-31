@@ -4,9 +4,11 @@ import Button from '../components/ui/Button.astro';
 import Icon, { type IconName } from '../components/ui/Icon.astro';
 import FaqSplit from '../components/ui/FaqSplit.astro';
 import LogoStrip from '../components/ui/LogoStrip.astro';
+import PageBanner from '../components/ui/PageBanner.astro';
 import PeopleCards from '../components/ui/PeopleCards.astro';
 import Photo from '../components/ui/Photo.astro';
 import PhotoSplit from '../components/ui/PhotoSplit.astro';
+import PhotoTiles from '../components/ui/PhotoTiles.astro';
 import StepsBand from '../components/ui/StepsBand.astro';
 import Title from '../components/ui/Title.astro';
 import ProposalSection from '../components/forms/ProposalSection.astro';
@@ -45,59 +47,38 @@ const heroSet = {
   ],
 };
 
-const tileCrop = [
+const service = (slug: string) => `${routes.services}/${slug}`;
+const tiles = [
   {
-    media: '(max-width: 47.9375em)',
-    aspect: 1,
-    widths: [240, 360, 480, 640],
-    sizes: 'calc(50vw - 1.7rem)',
+    title: 'Flights',
+    text: 'Domestic and international tickets with live fares, and re-issue when plans change.',
+    href: service('air-ticketing'),
+    image: flights,
+    alt: 'Aircraft wing above soft clouds at sunrise',
+    position: 'right',
   },
   {
-    aspect: 5 / 6,
-    widths: [300, 450, 600, 900],
-    sizes: '(min-width: 90em) 296px, (min-width: 64em) 21vw, calc(50vw - 5rem)',
+    title: 'Hotels',
+    text: 'Accommodation in India and abroad for individual travellers and groups.',
+    href: service('hotels'),
+    image: hotels,
+    alt: 'A softly lit hotel room',
+  },
+  {
+    title: 'Visas and passports',
+    text: 'Document checklists, application review and appointments.',
+    href: service('visa-passport'),
+    image: visas,
+    alt: 'An open passport with visa stamps',
+  },
+  {
+    title: 'Cars and coaches',
+    text: 'Airport transfers, chauffeur-driven cars and group transport.',
+    href: service('car-coach'),
+    image: cars,
+    alt: 'A black executive car parked on a tree-lined street',
   },
 ];
-const service = (slug: string) => `${routes.services}/${slug}`;
-const tiles = await Promise.all(
-  [
-    {
-      title: 'Flights',
-      text: 'Domestic and international tickets with live fares, and re-issue when plans change.',
-      href: service('air-ticketing'),
-      image: flights,
-      alt: 'Aircraft wing above soft clouds at sunrise',
-      position: 'right',
-    },
-    {
-      title: 'Hotels',
-      text: 'Accommodation in India and abroad for individual travellers and groups.',
-      href: service('hotels'),
-      image: hotels,
-      alt: 'A softly lit hotel room',
-    },
-    {
-      title: 'Visas and passports',
-      text: 'Document checklists, application review and appointments.',
-      href: service('visa-passport'),
-      image: visas,
-      alt: 'An open passport with visa stamps',
-    },
-    {
-      title: 'Cars and coaches',
-      text: 'Airport transfers, chauffeur-driven cars and group transport.',
-      href: service('car-coach'),
-      image: cars,
-      alt: 'A black executive car parked on a tree-lined street',
-    },
-  ].map(async ({ image, position, ...tile }) => ({
-    ...tile,
-    photo: await photoSet(
-      image,
-      tileCrop.map((crop) => (position ? { ...crop, position } : crop)),
-    ),
-  })),
-);
 
 const rows: { icon: IconName; title: string; text: string; href: string }[] = [
   {
@@ -191,52 +172,30 @@ const faqs = (await getFaqsForService('corporate')).filter((faq) => homeQuestion
   image={{ src: heroPhoto, alt: heroAlt }}
   enquiry={false}
 >
-  <section class="hero tone-ink" aria-labelledby="page-title">
-    <Photo set={heroSet} alt={heroAlt} loading="eager" fetchpriority="high" class="hero-photo" />
-    <div class="wrap hero-inner">
-      <div class="hero-text">
-        <Title
-          as="h1"
-          id="page-title"
-          class="t-display"
-          text="Corporate travel management under one roof"
-        />
-        <div>
-          <p>
-            Flights, hotels, visas and ground transport for your employees, booked in line with your
-            travel policy. Emergency support is available 24 hours a day.
-          </p>
-          <div class="hero-actions">
-            <Button href="#proposal">Request a proposal</Button>
-            <Button href="#how-we-work" variant="secondary">
-              How we work
-            </Button>
-          </div>
-          <p class="hero-holidays">
-            Planning a personal trip? <a href={routes.holidays}>See our holidays</a>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <PageBanner
+    title="Corporate travel management under one roof"
+    lede="Flights, hotels, visas and ground transport for your employees, booked in line with your travel policy. Emergency support is available 24 hours a day."
+    set={{ set: heroSet, alt: heroAlt }}
+    narrowTitle
+  >
+    <Button href="#proposal">Request a proposal</Button>
+    <Button href="#how-we-work" variant="secondary">
+      How we work
+    </Button>
+    <p slot="after">
+      Planning a personal trip? <a href={routes.holidays}>See our holidays</a>
+    </p>
+  </PageBanner>
 
   <LogoStrip />
 
   <section class="services tone-ink" id="services" aria-labelledby="services-title">
     <div class="wrap">
       <Title id="services-title" class="t-h2" text="Corporate travel services" />
-      <p class="lede">Each service can be booked separately or as part of a complete itinerary.</p>
-      <ul class="tiles">
-        {tiles.map((tile) => (
-          <li class="tile">
-            <Photo set={tile.photo} alt={tile.alt} />
-            <h3>
-              <a href={tile.href}>{tile.title}</a>
-            </h3>
-            <p>{tile.text}</p>
-          </li>
-        ))}
-      </ul>
+      <p class="section-lede">
+        Each service can be booked separately or as part of a complete itinerary.
+      </p>
+      <PhotoTiles tiles={tiles} />
       <ul class="rows">
         {rows.map((row) => (
           <li class="row">
@@ -277,7 +236,7 @@ const faqs = (await getFaqsForService('corporate')).filter((faq) => homeQuestion
     <div class="wrap">
       <div class="events-text">
         <Title id="events-title" class="t-h2" text="Meetings, incentives, conferences and events" />
-        <p class="lede">
+        <p class="section-lede">
           Share the purpose, dates, group size and budget. We will prepare a plan with an outline of
           costs, and coordinate the arrangements with your team.
         </p>
@@ -302,96 +261,6 @@ const faqs = (await getFaqsForService('corporate')).filter((faq) => homeQuestion
 </PageLayout>
 
 <style>
-  .lede {
-    max-width: 54ch;
-    margin-top: 1.1rem;
-    color: var(--text-muted);
-    font-size: 1.125rem;
-    text-wrap: pretty;
-  }
-
-  /* ---------- First screen ---------- */
-  .hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--text);
-  }
-
-  .hero :global(.hero-photo) {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-  }
-
-  .hero :global(.hero-photo img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-  }
-
-  .hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(
-      180deg,
-      rgb(23 16 13 / 0) 34%,
-      rgb(23 16 13 / 0.74) 58%,
-      rgb(23 16 13 / 0.92) 80%,
-      var(--night) 100%
-    );
-  }
-
-  .hero-inner {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: min(47rem, calc(100vh - var(--header-height)));
-    padding-block: 4rem 3.25rem;
-  }
-
-  .hero-text {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: end;
-    gap: var(--space-5) var(--space-16);
-  }
-
-  .hero-text :global(h1) {
-    max-width: 15ch;
-  }
-
-  .hero-text p {
-    max-width: 40ch;
-    color: #f3ece7;
-    font-size: 1.1875rem;
-    line-height: 1.5;
-    text-wrap: pretty;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-top: 1.6rem;
-  }
-
-  .hero-text .hero-holidays {
-    margin-top: 1.35rem;
-    font-size: 1rem;
-  }
-
-  .hero-holidays a {
-    font-weight: var(--weight-medium);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    white-space: nowrap;
-  }
-
   /* ---------- Services ---------- */
   .services {
     padding-block: var(--space-section);
@@ -399,29 +268,21 @@ const faqs = (await getFaqsForService('corporate')).filter((faq) => homeQuestion
     color: var(--text);
   }
 
-  .tiles,
   .rows {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: var(--space-4);
   }
 
-  .tiles {
-    margin-top: var(--space-10);
-  }
-
-  /* The link in the heading covers its tile or row. */
-  .tile,
+  /* The link in the heading covers its row. */
   .row {
     position: relative;
   }
 
-  .tile h3 a,
   .row h3 a {
     text-decoration: none;
   }
 
-  .tile h3 a::after,
   .row h3 a::after {
     content: '';
     position: absolute;
@@ -429,39 +290,21 @@ const faqs = (await getFaqsForService('corporate')).filter((faq) => homeQuestion
     border-radius: var(--radius-lg);
   }
 
-  .tile:hover h3 a,
   .row:hover h3 a {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
   }
 
-  .tile h3 a:focus-visible,
   .row h3 a:focus-visible {
     outline: none;
   }
 
-  .tile h3 a:focus-visible::after,
   .row h3 a:focus-visible::after {
     outline: 3px solid var(--focus);
     outline-offset: 4px;
   }
 
-  .tile :global(img) {
-    display: block;
-    width: 100%;
-    aspect-ratio: 5 / 6;
-    object-fit: cover;
-    border-radius: var(--radius-lg);
-  }
-
-  .tile h3 {
-    margin-top: var(--space-4);
-    font-size: 1.25rem;
-    line-height: 1.35;
-  }
-
-  .tile p,
   .row p {
     margin-top: 0.2rem;
     color: var(--text-muted);
@@ -581,116 +424,14 @@ const faqs = (await getFaqsForService('corporate')).filter((faq) => homeQuestion
   }
 
   @media (max-width: 63.9375em) {
-    .hero-text {
-      grid-template-columns: 1fr;
-    }
-
-    .tiles,
     .rows {
       grid-template-columns: repeat(2, 1fr);
-    }
-
-    .tiles {
-      row-gap: var(--space-8);
-    }
-
-    .rows {
       row-gap: 2.25rem;
-    }
-  }
-
-  @media (min-width: 48em) and (max-width: 63.9375em) {
-    .hero :global(.hero-photo img) {
-      object-position: 40% top;
-    }
-
-    .hero::after {
-      background: linear-gradient(
-        180deg,
-        rgb(23 16 13 / 0) 8%,
-        rgb(23 16 13 / 0.84) 38%,
-        rgb(23 16 13 / 0.94) 70%,
-        var(--night) 100%
-      );
     }
   }
 
   /* ---------- Phones: their own layout ---------- */
   @media (max-width: 47.9375em) {
-    .lede {
-      font-size: 1.0625rem;
-    }
-
-    .hero :global(.hero-photo) {
-      inset: 0 0 auto;
-      height: 74%;
-    }
-
-    .hero::after {
-      inset: 0 0 auto;
-      height: 74.2%;
-      background: linear-gradient(180deg, rgb(23 16 13 / 0) 55%, var(--night) 99%);
-    }
-
-    .hero-inner {
-      min-height: calc(100svh - 8.4rem);
-      padding-block: 13.5rem 2.5rem;
-    }
-
-    .hero-text {
-      position: relative;
-      gap: 0.9rem;
-    }
-
-    .hero-text::before {
-      content: '';
-      position: absolute;
-      inset: -6rem -1.25rem -2.5rem;
-      z-index: -1;
-      background: linear-gradient(
-        180deg,
-        rgb(23 16 13 / 0) 0,
-        rgb(23 16 13 / 0.8) 6.25rem,
-        rgb(23 16 13 / 0.95) 13rem,
-        var(--night) 18rem
-      );
-    }
-
-    .hero-text p {
-      font-size: 1.0625rem;
-    }
-
-    .hero-actions {
-      gap: 0.6rem;
-      margin-top: 1.35rem;
-    }
-
-    .hero-actions :global(.btn) {
-      flex: 1 1 auto;
-      min-height: 3.25rem;
-      padding-inline: var(--space-4);
-      white-space: nowrap;
-    }
-
-    .hero-text .hero-holidays {
-      margin-top: 1.1rem;
-    }
-
-    .tiles {
-      gap: 1.5rem 0.85rem;
-      margin-top: 1.6rem;
-    }
-
-    .tile :global(img) {
-      aspect-ratio: 1;
-    }
-
-    .tile h3 {
-      margin-top: 0.7rem;
-      font-size: 1.0938rem;
-    }
-
-    .tile p,
     .row p {
       font-size: 0.9375rem;
       line-height: 1.4;
@@ -750,63 +491,6 @@ const faqs = (await getFaqsForService('corporate')).filter((faq) => homeQuestion
 
     .events::after {
       background: linear-gradient(180deg, rgb(15 11 10 / 0) 0, #0f0b0a 14.5rem);
-    }
-  }
-
-  @media (max-width: 22.4375em) {
-    .hero-actions :global(.btn) {
-      flex-basis: 100%;
-    }
-  }
-
-  /* Short screens: phones held sideways and very small phones. */
-  @media (min-width: 48em) and (max-height: 560px) {
-    .hero-inner {
-      min-height: 0;
-      padding-block: 2.25rem 2rem;
-    }
-
-    .hero-text {
-      gap: 0.8rem;
-    }
-  }
-
-  /* 375x667 phones: a little less photo keeps the buttons clear of the raised Proposal button. */
-  @media (max-width: 47.9375em) and (max-height: 700px) {
-    .hero-inner {
-      padding-top: 12rem;
-    }
-  }
-
-  @media (max-width: 47.9375em) and (max-height: 600px) {
-    .hero-inner {
-      min-height: 0;
-      padding-block: 8.5rem 2rem;
-    }
-
-    .hero-text :global(h1) {
-      font-size: 2.125rem;
-    }
-
-    .hero-text p {
-      font-size: 1rem;
-    }
-  }
-
-  @media (max-width: 47.9375em) and (max-height: 480px) {
-    .hero-inner {
-      padding-top: 2rem;
-    }
-  }
-
-  @media (max-width: 19.375em) {
-    .hero-inner {
-      min-height: 0;
-      padding-block: 7rem 2rem;
-    }
-
-    .hero-text :global(h1) {
-      font-size: 2rem;
     }
   }
 </style>

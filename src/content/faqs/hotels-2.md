@@ -1,10 +1,9 @@
 ---
-question: 'Can you arrange meeting rooms along with hotel rooms?'
+question: 'Can you arrange meeting rooms with the accommodation?'
 services:
   - hotels
-  - mice
 order: 2
 demo: false
 ---
 
-Yes, where the hotel offers them. Share the number of delegates, the layout you need and the dates, and we will check availability and send options.
+Yes, where the hotel provides them. Share the number of delegates, the layout required and the dates. We will check availability and send options.

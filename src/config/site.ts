@@ -77,7 +77,7 @@ export interface ContactDesk {
   id: 'management' | 'international' | 'domestic' | 'visa' | 'accounts';
   /** Heading shown above the people on the desk. */
   name: string;
-  /** Where the desk is shown: the Contact page, or only the visa service page. */
+  /** The desk's own page: Contact, or the visa service page. Contact and About list every desk. */
   shownOn: 'contact' | 'visa-passport';
   status: FactStatus;
   people: StaffContact[];
@@ -226,9 +226,9 @@ export const site = {
   } satisfies Fact<Director[]>,
 
   /**
-   * Staff contacts by desk, from the client's company profile. International, domestic and
-   * accounts show on the Contact page; the visa desk shows only on the visa service page.
-   * Not used in the header, footer or the "Talk to us" list.
+   * Staff contacts by desk, from the client's company profile. All of them show on Contact and
+   * About (`staffDesks()`); the visa service page shows the visa desk. Not used in the header or
+   * footer.
    */
   contactDesks: [
     {
@@ -255,7 +255,7 @@ export const site = {
     },
     {
       id: 'international',
-      name: 'International flight and hotel bookings',
+      name: 'International flights and hotels',
       shownOn: 'contact',
       status: 'verified',
       people: [
@@ -273,7 +273,7 @@ export const site = {
     },
     {
       id: 'domestic',
-      name: 'Domestic flight and hotel bookings',
+      name: 'Domestic flights and hotels',
       shownOn: 'contact',
       status: 'verified',
       people: [
@@ -296,7 +296,7 @@ export const site = {
     },
     {
       id: 'visa',
-      name: 'Visa assistance',
+      name: 'Visas',
       shownOn: 'visa-passport',
       status: 'verified',
       people: [
@@ -597,14 +597,17 @@ export function listedPhones(): { label: string; phone: Phone }[] {
   });
 }
 
-/** Desks that may be shown on a page, with their people. A desk with nobody to show is dropped. */
-export function desksFor(place: ContactDesk['shownOn']): ContactDesk[] {
+/** Every desk that may be shown, with its people. A desk with nobody to show is dropped. */
+export function staffDesks(): ContactDesk[] {
   return site.contactDesks.filter(
     (desk: ContactDesk) =>
-      desk.shownOn === place &&
-      (desk.status === 'verified' || desk.status === 'confirm') &&
-      desk.people.length > 0,
+      (desk.status === 'verified' || desk.status === 'confirm') && desk.people.length > 0,
   );
+}
+
+/** The desks of one page. */
+export function desksFor(place: ContactDesk['shownOn']): ContactDesk[] {
+  return staffDesks().filter((desk) => desk.shownOn === place);
 }
 
 /** `tel:` href for an E.164 number, e.g. `tel:+919891677321`. */

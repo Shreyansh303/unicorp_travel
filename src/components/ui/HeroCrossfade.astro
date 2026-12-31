@@ -1,125 +1,45 @@
 ---
 /**
- * The photo of an inner-page hero as a slow crossfade between a few photos, in the arch shape with
- * the route line. Only the first photo is in the HTML (eager, high priority: it is the LCP image).
- * The others are described in `data-slides` and inserted by the script after the page has loaded.
+ * The photo of an inner-page banner as a slow crossfade between a few photos (PageBanner's
+ * `photos`). Only the first photo is in the HTML (eager, high priority: it is the LCP image). The
+ * others are described in `data-slides` and inserted by the script after the page has loaded.
  *
  * Opacity only, about 5 s per photo. No pause button (user decision, 2026-10-19); the fade pauses
- * while the tab is hidden and while keyboard focus is inside the hero. Under reduced motion, and
+ * while the tab is hidden and while keyboard focus is inside the banner. Under reduced motion, and
  * without JavaScript, the first photo simply stays.
- *
- * The `home` variant is the Home hero: the same crossfade in that page's own frame (arch beside the
- * headline from 768px, full-bleed photo on phones) with a destination chip per photo. The chip
- * fades with its photo (opacity only). It is visual only: each photo's alt names the place for
- * assistive technology, and only the visible photo and chip are exposed to it.
  */
-import type { ImageMetadata } from 'astro';
-import RouteLine from '../motion/RouteLine.astro';
 import Photo from './Photo.astro';
-import { coverWidth, phoneQuality, photoSet } from '../../lib/photo';
+import type { PhotoSet } from '../../lib/photo';
+
+/** Which part of a photo shows when it is taller than the screen (PageBanner has the styles). */
+export type BannerFocus = 'top' | 'center' | 'bottom';
 
 interface Props {
-  /** At least two photos; the first is shown at once. `caption` is the destination chip (home). */
-  photos: { src: ImageMetadata; alt: string; caption?: string }[];
-  /** `home` is the Home hero; the default is the inner-page hero. */
-  variant?: 'page' | 'home';
-  /** The `sizes` of the arch frame (all sizes, or from 768px for `home` and `sheet`). */
-  sizes?: string;
-  /** Phones: a short full-bleed photo under a cream sheet (the page header puts the sheet on top). */
-  sheet?: boolean;
+  /** At least two photos; the first is shown at once. */
+  photos: { set: PhotoSet; alt: string; focus?: BannerFocus }[];
+  class?: string;
 }
 
-const {
-  photos,
-  variant = 'page',
-  // The inner-page arch: 26rem wide from 1260px and on tablets, 82% of its column in between.
-  sizes = '(min-width: 1260px) 26rem, (min-width: 1024px) calc(37.3vw - 3.375rem), min(82vw, 26rem)',
-  sheet = false,
-} = Astro.props;
-const home = variant === 'home';
+const { photos, class: className } = Astro.props;
 const [first, ...others] = photos;
 if (!first) throw new Error('HeroCrossfade needs photos');
-if (photos.some((photo) => Boolean(photo.caption) !== Boolean(first.caption))) {
-  throw new Error('HeroCrossfade: give every photo a caption, or none');
-}
-
-// The arch is 4:5 wherever it shows, so the photos are cropped to it (widths up to 2x of the
-// largest frame). The home and sheet variants are a full-bleed photo of fixed height on phones,
-// whose shape changes with the width: there each photo keeps its own shape, sized by that height.
-const archWidths = [400, 560, 720, 880, 1040, 1280];
-const phoneWidths = [640, 750, 828, 960, 1080, 1280, 1800];
-const fullBleed = home || sheet;
-const [shortHeight, phoneHeight] = home ? ['13.5rem', '23.75rem'] : ['12rem', '16.25rem'];
-
-const setFor = (src: ImageMetadata) =>
-  photoSet(src, [
-    ...(fullBleed
-      ? [
-          {
-            media: '(max-width: 767.98px)',
-            widths: phoneWidths,
-            quality: phoneQuality,
-            sizes: `(max-height: 700px) ${coverWidth(src, '100vw', shortHeight)}, ${coverWidth(src, '100vw', phoneHeight)}`,
-          },
-        ]
-      : []),
-    { aspect: 4 / 5, widths: archWidths, sizes },
-  ]);
-
-const firstSet = await setFor(first.src);
-const slides = await Promise.all(
-  others.map(async (photo) => {
-    const set = await setFor(photo.src);
-    return { alt: photo.alt, caption: photo.caption, sources: set.sources, src: set.src };
-  }),
-);
-
-/** Same route as the home hero, climbing the arch to a marker at the top right. */
-const route =
-  'M0 470 C80 560 200 560 250 500 C300 440 230 390 200 430 C170 470 260 540 360 500 C440 470 470 380 480 300 C488 230 470 160 440 110';
+const slides = others.map(({ set, alt, focus = 'center' }) => ({
+  alt,
+  focus,
+  sources: set.sources,
+  src: set.src,
+}));
 ---
 
-<div
-  class:list={['hf', home && 'hf-home hero-art', sheet && 'hf-sheet']}
-  data-hero-fade
-  data-slides={JSON.stringify(slides)}
->
-  <figure class:list={['hf-frame arch', home && 'hero-arch']}>
-    <div class="hf-slide is-active" data-slide>
-      <Photo set={firstSet} alt={first.alt} loading="eager" fetchpriority="high" />
-    </div>
-  </figure>
-  {first.caption && (
-    <div class="hf-chips hero-pop" style="--enter-delay: var(--delay-late)" data-chips>
-      <p class="hf-chip hero-chip is-active" data-chip>
-        {first.caption}
-      </p>
-    </div>
-  )}
-  <RouteLine
-    class={home ? 'hf-route hero-route' : 'hf-route'}
-    d={route}
-    viewBox="0 0 496 580"
-    halo
-    markers={[{ cx: 440, cy: 110, r: 11, shape: 'pin' }]}
-  />
-</div>
+<figure class:list={['hf', className]} data-hero-fade data-slides={JSON.stringify(slides)}>
+  <div class={`hf-slide is-active focus-${first.focus ?? 'center'}`} data-slide>
+    <Photo set={first.set} alt={first.alt} loading="eager" fetchpriority="high" />
+  </div>
+</figure>
 
 <style>
   .hf {
-    position: relative;
-    width: min(82%, 26rem);
-    margin-inline: auto;
-    aspect-ratio: 400 / 500;
-  }
-
-  .hf-frame {
-    height: 100%;
     margin: 0;
-    position: relative;
-    /* Keeps the slides' stacking inside the frame, so the route line draws over the photo. */
-    isolation: isolate;
-    background: var(--sand);
   }
 
   .hf :global(.hf-slide) {
@@ -148,131 +68,12 @@ const route =
     height: 100%;
     object-fit: cover;
   }
-
-  .hf :global(.hf-route) {
-    position: absolute;
-    top: -8%;
-    left: -12%;
-    width: 124%;
-    height: 116%;
-    pointer-events: none;
-  }
-
-  /* Destination chips (home): stacked in one grid cell, so the chip for the visible photo is the
-     only one showing and the box never changes size. */
-  .hf-chips {
-    position: absolute;
-    left: -0.75rem;
-    top: 44%;
-    z-index: 1;
-    display: grid;
-    justify-items: start;
-    pointer-events: none;
-  }
-
-  .hf :global(.hf-chip) {
-    grid-area: 1 / 1;
-    margin: 0;
-    rotate: -4deg;
-    padding: var(--space-1) var(--space-4);
-    border-radius: var(--radius-pill);
-    background: var(--white);
-    color: var(--ink);
-    box-shadow: var(--shadow-md);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-bold);
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity var(--duration-photo-fade) var(--ease-in-out);
-  }
-
-  .hf :global(.hf-chip.is-active) {
-    opacity: 1;
-  }
-
-  /* Home: the frame beside the headline, and a full-bleed photo on phones. */
-  .hf-home {
-    width: 82%;
-    max-width: 26rem;
-  }
-
-  @media (max-width: 767.98px) {
-    .hf-home {
-      order: -1;
-      width: 100%;
-      max-width: none;
-      height: 23.75rem;
-      margin: 0;
-      aspect-ratio: auto;
-    }
-
-    .hf-home .hf-frame {
-      border-radius: 0;
-    }
-
-    .hf-home :global(.hf-slide img) {
-      object-position: 55% 50%;
-    }
-
-    .hf-home :global(.hf-route) {
-      display: none;
-    }
-
-    .hf-chips {
-      left: 1.25rem;
-      top: auto;
-      bottom: 3rem;
-    }
-
-    .hf :global(.hf-chip) {
-      rotate: 0deg;
-    }
-  }
-
-  /* Short phones (e.g. 375x667): a shorter photo keeps "Plan my trip" above the bottom bar. */
-  @media (max-width: 767.98px) and (max-height: 700px) {
-    .hf-home {
-      height: 13.5rem;
-    }
-  }
-
-  /* Inner pages with a sheet: a 260px full-bleed photo on phones, the sheet overlaps it. */
-  @media (max-width: 767.98px) {
-    .hf-sheet {
-      order: -1;
-      width: 100%;
-      height: 16.25rem;
-      margin: 0;
-      aspect-ratio: auto;
-    }
-
-    .hf-sheet .hf-frame {
-      border-radius: 0;
-    }
-
-    .hf-sheet :global(.hf-route) {
-      display: none;
-    }
-  }
-
-  @media (max-width: 767.98px) and (max-height: 700px) {
-    .hf-sheet {
-      height: 12rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .hf-home {
-      width: 78%;
-      max-width: none;
-    }
-  }
 </style>
 
 <script>
   interface Slide {
     alt: string;
-    caption?: string;
+    focus: string;
     src: string;
     sources: { type: string; srcset: string; sizes: string; media?: string }[];
   }
@@ -294,7 +95,7 @@ const route =
 
   function buildSlide(data: Slide): HTMLElement {
     const slide = document.createElement('div');
-    slide.className = 'hf-slide';
+    slide.className = `hf-slide focus-${data.focus}`;
     slide.dataset['slide'] = '';
     slide.setAttribute('aria-hidden', 'true');
     const picture = document.createElement('picture');
@@ -317,21 +118,9 @@ const route =
     return slide;
   }
 
-  /** The destination chip of a photo: visual only, shown with its photo and hidden from assistive tech. */
-  function buildChip(text: string): HTMLElement {
-    const chip = document.createElement('p');
-    chip.className = 'hf-chip hero-chip';
-    chip.dataset['chip'] = '';
-    chip.setAttribute('aria-hidden', 'true');
-    chip.textContent = text;
-    return chip;
-  }
-
   function start(root: HTMLElement): Controller | null {
-    const frame = root.querySelector<HTMLElement>('.hf-frame');
-    const chipBox = root.querySelector<HTMLElement>('[data-chips]');
-    const hero = root.closest<HTMLElement>('.page-hero, .hero') ?? root;
-    if (!frame || reduce.matches) return null;
+    const hero = root.closest<HTMLElement>('.hero') ?? root;
+    if (reduce.matches) return null;
 
     let data: Slide[] = [];
     try {
@@ -348,8 +137,7 @@ const route =
     let ready = false;
     let focusInside = false;
     let current = 0;
-    const slides: HTMLElement[] = Array.from(frame.querySelectorAll<HTMLElement>('[data-slide]'));
-    const chips: HTMLElement[] = Array.from(root.querySelectorAll<HTMLElement>('[data-chip]'));
+    const slides: HTMLElement[] = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
 
     const paused = () => document.hidden || focusInside;
 
@@ -364,12 +152,6 @@ const route =
       from.setAttribute('aria-hidden', 'true');
       to.classList.add('is-active');
       to.removeAttribute('aria-hidden');
-      const chipFrom = chips[current];
-      const chipTo = chips[next];
-      chipFrom?.classList.remove('is-active');
-      chipFrom?.setAttribute('aria-hidden', 'true');
-      chipTo?.classList.add('is-active');
-      chipTo?.removeAttribute('aria-hidden');
       current = next;
       root.dataset['fadeIndex'] = String(next);
       settle = window.setTimeout(
@@ -440,13 +222,8 @@ const route =
       if (destroyed) return;
       data.forEach((item) => {
         const slide = buildSlide(item);
-        frame.append(slide);
+        root.append(slide);
         slides.push(slide);
-        if (chipBox && item.caption) {
-          const chip = buildChip(item.caption);
-          chipBox.append(chip);
-          chips.push(chip);
-        }
       });
       ready = true;
       sync();

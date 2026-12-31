@@ -1,0 +1,110 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import Button from '../../components/ui/Button.astro';
+import PageBanner from '../../components/ui/PageBanner.astro';
+import Section from '../../components/ui/Section.astro';
+import PlanMyTrip from '../../components/planner/PlanMyTrip';
+import { site, whatsappHref } from '../../config/site';
+import { callHref, emailFor, greeting, mobile } from '../../lib/enquiry';
+import { routes } from '../../lib/routes';
+import { tripBudgetOptions } from '../../lib/forms';
+import { regionIds, regionLabels, themeIds, themeLabels } from '../../lib/packages';
+import journey from '../../assets/photos/hero-journey.jpg';
+import bali from '../../assets/photos/bali-1.jpg';
+import dubai from '../../assets/photos/dubai-2.jpg';
+import singapore from '../../assets/photos/singapore-1.jpg';
+
+/** The five questions as a message, for visitors without JavaScript (the planner needs it). */
+const prompts = [
+  'Trip type:',
+  'Destination ideas:',
+  'Dates and flexibility:',
+  'Travellers:',
+  'Budget per person and interests:',
+];
+
+const template = [
+  `Hello ${site.displayName}, I would like to plan a trip.`,
+  '',
+  ...prompts.map((prompt) => `${prompt} `),
+].join('\n');
+
+const waHref = mobile ? whatsappHref(template) : null;
+const mailHref = emailFor('Plan my trip', template);
+const regionOptions = regionIds.map((id) => ({ value: id, label: regionLabels[id] }));
+const themeOptions = themeIds.map((id) => ({ value: id, label: themeLabels[id] }));
+
+/** Photos for the banner crossfade; the first one is the LCP image. */
+const bannerPhotos = [
+  {
+    src: singapore,
+    alt: 'Aerial view of the Marina Bay waterfront in Singapore at dusk',
+    focus: 'center' as const,
+  },
+  { src: journey, alt: 'A winding road snaking through green mountain valleys, seen from above' },
+  { src: bali, alt: 'Green rice terraces among palm trees in Tegalalang, Bali' },
+  {
+    src: dubai,
+    alt: 'The Dubai skyline in silhouette at sunset with the Burj Khalifa rising above it',
+  },
+];
+---
+
+<PageLayout
+  title="Plan my trip"
+  description="Share your destination, dates, travellers and budget in five questions. We will reply with a day-wise itinerary and a price."
+  message={greeting('I would like to plan a trip with you.')}
+  noPhoneBar
+  enquiry={{
+    title: 'Discuss your trip with us',
+    text: 'Call or message us, and we will note the details for you.',
+  }}
+>
+  <PageBanner
+    title="Plan my trip"
+    lede="Answer five questions about your holiday. We will reply with a day-wise itinerary and a price for you to review. Nothing is booked before you agree."
+    crumbs={[
+      { label: 'Home', href: routes.home },
+      { label: 'Holidays', href: routes.holidays },
+      { label: 'Plan my trip' },
+    ]}
+    photos={bannerPhotos}
+  >
+    <Button href="#planner" iconEnd="chevron-down" data-needs-js>
+      Start
+    </Button>
+    {callHref && (
+      <Button href={callHref} variant="secondary" iconStart="phone">
+        Call us
+      </Button>
+    )}
+    <noscript>
+      {waHref && (
+        <Button href={waHref} iconStart="whatsapp" external>
+          Send the answers on WhatsApp
+        </Button>
+      )}
+      {mailHref && (
+        <Button href={mailHref} variant="secondary" iconStart="mail">
+          Send them by email
+        </Button>
+      )}
+    </noscript>
+  </PageBanner>
+
+  <Section
+    tone="paper"
+    aria-labelledby="plan-step-title"
+    id="planner"
+    class="plan-section"
+    data-needs-js
+  >
+    <PlanMyTrip
+      client:afterpaint
+      regions={regionOptions}
+      themes={themeOptions}
+      budgets={tripBudgetOptions}
+      privacyHref={routes.privacy}
+    />
+  </Section>
+</PageLayout>

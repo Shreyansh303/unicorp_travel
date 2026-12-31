@@ -11,7 +11,7 @@ const storageKey = 'unicorp-travel:plan-my-trip';
 const mobile = shown(site.phones.mobile);
 
 async function open(page: Page) {
-  await page.goto('/plan-my-trip');
+  await page.goto('/holidays/plan-my-trip');
   // The island hydrates when it comes into view.
   await page.locator('#planner').scrollIntoViewIfNeeded();
   await page.locator('[data-planner][data-ready]').waitFor({ state: 'attached' });
@@ -149,7 +149,7 @@ test('keyboard only: all five steps, the summary and the hand-off', async ({ pag
     'Travellers: 2 adults, 1 child, 1 room',
     'Interests: Family',
     'Consent to reply: Yes',
-    'Sent from: /plan-my-trip',
+    'Sent from: /holidays/plan-my-trip',
   ];
   const whatsapp = page.locator('[data-planner]').getByRole('link', { name: /Send on WhatsApp/ });
   await expect(whatsapp).toHaveCount(1);
@@ -327,12 +327,14 @@ test('the summary links back to each step, and storage is cleared after sending'
 
 test('the direct routes stay on the page', async ({ page }) => {
   await open(page);
-  const hero = page.locator('main section').first();
+  const band = page.locator('[data-enquiry]');
+  await expect(band.getByRole('heading', { name: 'Discuss your trip with us' })).toBeVisible();
   if (mobile) {
-    await expect(hero.locator('a[href^="https://wa.me/"]')).toBeVisible();
-    await expect(hero.locator(`a[href="tel:${mobile.e164}"]`)).toBeVisible();
+    await expect(band.locator('a[href^="https://wa.me/"]')).toBeVisible();
+    await expect(band.locator(`a[href="tel:${mobile.e164}"]`)).toBeVisible();
+    // Calling is also offered beside "Start", on the photo.
+    await expect(page.locator(`.hero-actions a[href="tel:${mobile.e164}"]`)).toBeVisible();
   }
-  await expect(page.getByRole('heading', { name: 'Send it your way' })).toBeVisible();
 });
 
 test('without JavaScript the planner is hidden and the WhatsApp template remains', async ({
@@ -340,7 +342,7 @@ test('without JavaScript the planner is hidden and the WhatsApp template remains
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/plan-my-trip');
+  await page.goto('/holidays/plan-my-trip');
   await expect(page.locator('#planner')).toBeHidden();
   if (mobile) {
     const text = whatsappText(

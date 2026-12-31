@@ -53,7 +53,7 @@ const guestServices = [
   enquiry={false}
 >
   <PageBanner
-    title="Corporate travel management, from request to invoice"
+    title={data.heading}
     lede={data.intro}
     crumbs={[{ label: 'Home', href: routes.home }, { label: 'Corporate travel' }]}
     image={{ ...data.image, phonePosition: 'right' }}
@@ -81,7 +81,7 @@ const guestServices = [
     </div>
   </section>
 
-  <StepsBand id="how-an-account-works" title="How an account works" steps={data.howItWorks} />
+  <StepsBand id="how-an-account-works" title="How an account works" steps={data.howItWorks ?? []} />
 
   <section class="band tone-white" aria-label="Changes, fares and supplier rates">
     <div class="wrap terms">

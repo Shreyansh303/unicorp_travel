@@ -11,12 +11,10 @@ interface Props {
 const { items, mark = 'check', class: className } = Astro.props;
 ---
 
-<ul class:list={['ticks', `ticks-${mark}`, className]}>
+<ul class:list={['ticks', className]}>
   {items.map((item) => (
     <li>
-      <span class="tick" aria-hidden="true">
-        <Icon name={mark} size={16} />
-      </span>
+      <Icon name={mark} size={22} class={`tick tick-${mark}`} />
       <span>{item}</span>
     </li>
   ))}
@@ -25,36 +23,22 @@ const { items, mark = 'check', class: className } = Astro.props;
 <style>
   .ticks {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-4);
   }
 
   .ticks li {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-3);
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.7rem;
     align-items: start;
   }
 
-  .tick {
-    display: grid;
-    place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    margin-top: 0.125rem;
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--on-accent);
+  .ticks :global(.tick) {
+    margin-top: 0.15rem;
+    color: var(--accent-text);
   }
 
-  /* Corporate pages stay black and white. */
-  :global(.mood-corporate) .tick {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  .ticks-close .tick,
-  :global(.mood-corporate) .ticks-close .tick {
-    background: var(--surface-sunken);
-    color: var(--text);
+  .ticks :global(.tick-close) {
+    color: var(--text-muted);
   }
 </style>

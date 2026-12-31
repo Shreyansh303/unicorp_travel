@@ -1,9 +1,9 @@
 ---
-question: 'How do I make a claim?'
+question: 'How is a claim made?'
 services:
   - insurance
 order: 3
 demo: false
 ---
 
-You make the claim with the insurer, using the process in your policy. We can tell you which documents to keep and guide you on the steps. The insurer decides on the claim.
+You submit the claim to the insurer, following the process in your policy. We advise on the documents to keep and the steps to follow. The insurer decides the claim.

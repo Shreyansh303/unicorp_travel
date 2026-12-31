@@ -114,7 +114,7 @@ test('/chatbot-knowledge.txt has real facts and no demo wording', async ({ reque
   const text = await response.text();
   expect(text).toContain(site.phones.mobile.value.display);
   expect(text).toContain('Noida');
-  expect(text).toContain('/plan-my-trip');
+  expect(text).toContain('/holidays/plan-my-trip');
   expect(text).not.toMatch(/\bdemo\b/i);
   expect(text.length).toBeLessThanOrEqual(8000);
 });

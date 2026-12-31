@@ -1,9 +1,9 @@
 ---
-question: 'Do I need insurance for a domestic trip?'
+question: 'Is insurance necessary for domestic travel?'
 services:
   - insurance
 order: 2
 demo: false
 ---
 
-It is your choice. Some travellers take cover for expensive or adventurous domestic trips. Tell us about your trip and we will explain what is available.
+It is optional. Some travellers take cover for expensive or adventurous domestic trips. We can advise on the plans available for your trip.

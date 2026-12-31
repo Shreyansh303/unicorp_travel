@@ -46,7 +46,30 @@ const { items, class: className } = Astro.props;
     gap: var(--space-2);
   }
 
+  /* Phones: one line; a long page name, which the H1 below repeats, is cut short. */
+  @media (max-width: 47.9375em) {
+    .crumbs ol {
+      flex-wrap: nowrap;
+    }
+
+    .crumbs li {
+      flex: none;
+    }
+
+    .crumbs li:last-child {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .crumbs li:last-child span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
   .crumbs :global(.crumb-sep) {
+    flex: none;
     color: var(--accent-text);
   }
 

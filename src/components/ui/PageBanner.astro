@@ -1,59 +1,114 @@
 ---
 /**
- * First screen of an inner page: breadcrumbs, the H1, a short introduction and the page's actions
- * (slot) over a photo that darkens towards the text. On phones the photo sits above the text.
- * The photo is the likely LCP element, so it loads eagerly and is never animated.
+ * The first screen of every page: a full-screen photo that darkens towards the text, with the
+ * breadcrumbs and H1 on the left and the introduction and actions (slot) on the right. On phones
+ * the text sits under the photo. `photos` crossfades slowly between a few of them; `set` takes a
+ * photo set the page made itself (Home, with its own phone photo). Slots: default for the buttons, `facts` above the introduction and
+ * `after` for a line under the buttons.
+ * The first photo is the likely LCP element, so it loads eagerly and is never animated.
  */
 import type { ImageMetadata } from 'astro';
 import Breadcrumbs from './Breadcrumbs.astro';
+import HeroCrossfade, { type BannerFocus } from './HeroCrossfade.astro';
 import Photo from './Photo.astro';
 import Title from './Title.astro';
 import type { Crumb } from './types';
-import { photoSet, phoneQuality } from '../../lib/photo';
+import { photoQuality, photoSet, phoneQuality, type PhotoSet } from '../../lib/photo';
+
+interface BannerPhoto {
+  src: ImageMetadata;
+  alt: string;
+  /** Which side the phone crop keeps, as sharp takes it: 'left', 'right', 'top'. */
+  phonePosition?: string;
+  /** From 48em: which part of the photo shows when it is taller than the screen. By default the
+   *  lower part, which lifts the subject of most photos clear of the text. */
+  focus?: BannerFocus | undefined;
+}
 
 interface Props {
   title: string;
-  lede: string;
-  crumbs: Crumb[];
-  image: {
-    src: ImageMetadata;
-    alt: string;
-    /** Which side the phone crop keeps, as sharp takes it: 'left', 'right', 'top'. */
-    phonePosition?: string;
-  };
+  lede?: string;
+  crumbs?: Crumb[];
+  image?: BannerPhoto;
+  /** Two or more photos for a slow crossfade, shown instead of `image`. */
+  photos?: BannerPhoto[];
+  set?: { set: PhotoSet; alt: string; focus?: BannerFocus };
+  /** Break the title into short lines (Home). */
+  narrowTitle?: boolean;
 }
 
-const { title, lede, crumbs, image } = Astro.props;
+const { title, lede, crumbs = [], image, photos, set, narrowTitle = false } = Astro.props;
 
-const photo = await photoSet(image.src, [
-  {
-    media: '(max-width: 47.9375em)',
-    aspect: 390 / 260,
-    widths: [480, 640, 800, 1170],
-    sizes: '100vw',
-    quality: phoneQuality,
-    ...(image.phonePosition ? { position: image.phonePosition } : {}),
-  },
-  { widths: [1024, 1366, 1600, 1920, 2400], sizes: 'max(100vw, 56rem)' },
-]);
+// With facts in the banner the text starts higher, so the photo darkens sooner.
+const tall = Astro.slots.has('facts');
+
+const crop = async ({ src, alt, phonePosition, focus = 'bottom' }: BannerPhoto) => ({
+  alt,
+  focus,
+  set: await photoSet(src, [
+    {
+      media: '(max-width: 47.9375em)',
+      aspect: tall ? 1 : 1006 / 1170,
+      widths: [480, 640, 820, 1006],
+      sizes: tall ? 'max(100vw, 48vh)' : 'max(100vw, 56vh)',
+      quality: phoneQuality,
+      ...(phonePosition ? { position: phonePosition } : {}),
+    },
+    {
+      widths: [1024, 1366, 1600, 1920, 2400],
+      sizes: 'max(100vw, 92vh)',
+      quality: photoQuality,
+    },
+  ]),
+});
+const shownPhotos = set
+  ? [set]
+  : await Promise.all((photos ?? (image ? [image] : [])).map((photo) => crop(photo)));
+const [first] = shownPhotos;
+if (!first) throw new Error(`The banner "${title}" needs a photo`);
 ---
 
-<section class="banner tone-ink" aria-labelledby="page-title">
-  <Photo set={photo} alt={image.alt} loading="eager" fetchpriority="high" class="banner-photo" />
-  <div class="wrap banner-inner">
-    <div class="banner-text">
-      <Breadcrumbs items={crumbs} />
-      <Title as="h1" id="page-title" class="t-display" text={title} />
-      <p>{lede}</p>
-      <div class="banner-actions">
-        <slot />
+<section
+  class:list={['hero', 'tone-ink', narrowTitle && 'hero-narrow', tall && 'hero-tall']}
+  aria-labelledby="page-title"
+>
+  {shownPhotos.length > 1 ? (
+    <HeroCrossfade photos={shownPhotos} class="hero-photo" />
+  ) : (
+    <Photo
+      set={first.set}
+      alt={first.alt}
+      loading="eager"
+      fetchpriority="high"
+      class={`hero-photo focus-${first.focus ?? 'top'}`}
+    />
+  )}
+  <div class="wrap hero-inner">
+    <div class="hero-text">
+      <div>
+        {crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
+        <Title as="h1" id="page-title" class="t-display" text={title} />
+      </div>
+      <div class="hero-side">
+        <slot name="facts" />
+        {lede && <p class="hero-lede">{lede}</p>}
+        {Astro.slots.has('default') && (
+          <div class="hero-actions">
+            <slot />
+          </div>
+        )}
+        {Astro.slots.has('after') && (
+          <div class="hero-after">
+            <slot name="after" />
+          </div>
+        )}
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  .banner {
+  .hero {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -61,119 +116,256 @@ const photo = await photoSet(image.src, [
     color: var(--text);
   }
 
-  .banner :global(.banner-photo) {
+  .hero :global(.hero-photo) {
     position: absolute;
     inset: 0;
     z-index: -2;
   }
 
-  .banner :global(.banner-photo img) {
+  .hero :global(.hero-photo img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: right center;
+    object-position: center top;
   }
 
-  .banner::after {
+  @media (min-width: 48em) {
+    .hero :global(.focus-center img) {
+      object-position: center;
+    }
+
+    .hero :global(.focus-bottom img) {
+      object-position: center bottom;
+    }
+  }
+
+  .hero::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
     background: linear-gradient(
-      90deg,
-      var(--night) 0%,
-      rgb(23 16 13 / 0.94) 38%,
-      rgb(23 16 13 / 0.5) 62%,
-      rgb(23 16 13 / 0.1) 100%
+      180deg,
+      rgb(23 16 13 / 0) 34%,
+      rgb(23 16 13 / 0.74) 58%,
+      rgb(23 16 13 / 0.92) 80%,
+      var(--night) 100%
     );
   }
 
-  .banner-inner {
+  .hero-tall::after {
+    background: linear-gradient(
+      180deg,
+      rgb(23 16 13 / 0) 12%,
+      rgb(23 16 13 / 0.72) 48%,
+      rgb(23 16 13 / 0.92) 78%,
+      var(--night) 100%
+    );
+  }
+
+  .hero-inner {
     display: flex;
-    align-items: center;
-    min-height: min(34rem, calc(100vh - var(--header-height)));
-    padding-block: 3rem 3.5rem;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: min(47rem, calc(100vh - var(--header-height)));
+    padding-block: 4rem 3.25rem;
   }
 
-  .banner-text {
-    max-width: 38rem;
+  .hero-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: end;
+    gap: var(--space-5) var(--space-16);
   }
 
-  .banner-text :global(h1) {
-    margin-top: var(--space-4);
+  .hero-narrow :global(h1) {
+    max-width: 15ch;
   }
 
-  .banner-text p {
-    margin-top: 1.1rem;
+  .hero-lede {
+    max-width: 40ch;
     color: #f3ece7;
     font-size: 1.1875rem;
     line-height: 1.5;
     text-wrap: pretty;
   }
 
-  .banner-actions {
+  .hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    margin-top: 1.8rem;
+    margin-top: 1.6rem;
+  }
+
+  .hero-after {
+    margin-top: 1.35rem;
+    color: #f3ece7;
+    font-size: 1rem;
+  }
+
+  .hero-after :global(a) {
+    font-weight: var(--weight-medium);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hero-text :global(.crumbs) {
+    margin-bottom: var(--space-4);
+  }
+
+  @media (max-width: 63.9375em) {
+    .hero-text {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (min-width: 48em) and (max-width: 63.9375em) {
-    .banner::after {
+    .hero-narrow :global(.hero-photo img) {
+      object-position: 40% top;
+    }
+
+    .hero::after {
       background: linear-gradient(
-        90deg,
-        var(--night) 0%,
-        rgb(23 16 13 / 0.92) 60%,
-        rgb(23 16 13 / 0.45) 100%
+        180deg,
+        rgb(23 16 13 / 0) 8%,
+        rgb(23 16 13 / 0.84) 38%,
+        rgb(23 16 13 / 0.94) 70%,
+        var(--night) 100%
       );
     }
   }
 
+  /* ---------- Phones: the photo fades into the text under it ---------- */
   @media (max-width: 47.9375em) {
-    .banner :global(.banner-photo) {
+    .hero :global(.hero-photo) {
       inset: 0 0 auto;
-      height: 15rem;
+      height: 74%;
     }
 
-    .banner::after {
+    .hero::after {
       inset: 0 0 auto;
-      height: 15.1rem;
-      background: linear-gradient(180deg, rgb(23 16 13 / 0) 30%, var(--night) 98%);
+      height: 74.2%;
+      background: linear-gradient(180deg, rgb(23 16 13 / 0) 55%, var(--night) 99%);
     }
 
-    .banner-inner {
-      min-height: 0;
-      padding-block: 11.5rem 2.75rem;
+    .hero-tall :global(.hero-photo) {
+      height: 58%;
     }
 
-    .banner-text p {
+    .hero-tall::after {
+      height: 58.2%;
+    }
+
+    .hero-inner {
+      min-height: calc(100svh - 8.4rem);
+      padding-block: 13.5rem 2.5rem;
+    }
+
+    .hero-text {
+      position: relative;
+      gap: 0.9rem;
+    }
+
+    .hero-text::before {
+      content: '';
+      position: absolute;
+      inset: -6rem -1.25rem -2.5rem;
+      z-index: -1;
+      background: linear-gradient(
+        180deg,
+        rgb(23 16 13 / 0) 0,
+        rgb(23 16 13 / 0.8) 6.25rem,
+        rgb(23 16 13 / 0.95) 13rem,
+        var(--night) 18rem
+      );
+    }
+
+    .hero-lede {
       font-size: 1.0625rem;
     }
 
-    .banner-actions {
+    .hero-actions {
       gap: 0.6rem;
+      margin-top: 1.35rem;
     }
 
-    .banner-actions :global(.btn) {
+    .hero-actions :global(.btn) {
       flex: 1 1 auto;
       min-height: 3.25rem;
       padding-inline: var(--space-4);
       white-space: nowrap;
     }
+
+    .hero-after {
+      margin-top: 1.1rem;
+    }
   }
 
-  /* Short phones (e.g. 375x667): less photo, so the buttons sit above the contact bar. */
-  @media (max-width: 47.9375em) and (max-height: 43.75em) {
-    .banner :global(.banner-photo) {
-      height: 11rem;
+  @media (max-width: 22.4375em) {
+    .hero-actions :global(.btn) {
+      flex-basis: 100%;
+    }
+  }
+
+  /* Short screens: phones held sideways and very small phones. */
+  @media (min-width: 48em) and (max-height: 560px) {
+    .hero-inner {
+      min-height: 0;
+      padding-block: 2.25rem 2rem;
     }
 
-    .banner::after {
-      height: 11.1rem;
+    .hero-text {
+      gap: 0.8rem;
+    }
+  }
+
+  /* 375x667 phones: a long text takes room from the photo, so the buttons stay clear of the raised
+     Proposal button. */
+  @media (max-width: 47.9375em) and (max-height: 760px) {
+    .hero-inner {
+      padding-top: 8rem;
     }
 
-    .banner-inner {
-      padding-top: 7rem;
+    .hero-tall .hero-inner {
+      padding-top: 5rem;
+    }
+  }
+
+  @media (max-width: 47.9375em) and (max-height: 700px) {
+    .hero-inner {
+      padding-top: 6.5rem;
+    }
+  }
+
+  @media (max-width: 47.9375em) and (max-height: 600px) {
+    .hero-inner {
+      min-height: 0;
+      padding-block: 8.5rem 2rem;
+    }
+
+    .hero-text :global(h1) {
+      font-size: 2.125rem;
+    }
+
+    .hero-lede {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 47.9375em) and (max-height: 480px) {
+    .hero-inner {
+      padding-top: 2rem;
+    }
+  }
+
+  @media (max-width: 19.375em) {
+    .hero-inner {
+      min-height: 0;
+      padding-block: 7rem 2rem;
+    }
+
+    .hero-text :global(h1) {
+      font-size: 2rem;
     }
   }
 </style>

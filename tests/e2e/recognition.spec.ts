@@ -1,17 +1,15 @@
 /**
- * The "Recognised by our partners" timeline on /about: all five recognitions with their issuers,
+ * The "Certificates and awards" on /about: all five recognitions with their issuers,
  * the IATA details and the years, in an ordered list, with nothing overflowing on a phone.
  */
 import { expect, test } from '@playwright/test';
 import { site } from '../../src/config/site';
 
-test.describe('about recognition timeline', () => {
+test.describe('about certificates and awards', () => {
   test('shows the five recognitions, years and the IATA code', async ({ page }) => {
     await page.goto('/about');
     const section = page.locator('section[aria-labelledby="recognition-title"]');
-    await expect(section.getByRole('heading', { level: 2 })).toHaveText(
-      'Recognised by our partners',
-    );
+    await expect(section.getByRole('heading', { level: 2 })).toHaveText(/Certificates and awards/);
     const items = section.locator('ol.recs > li');
     await expect(items).toHaveCount(site.recognitions.length);
     expect(site.recognitions).toHaveLength(5);
@@ -26,7 +24,7 @@ test.describe('about recognition timeline', () => {
     await expect(section).toContainText('Platinum Pillar Award');
   });
 
-  test('sits between "How we work" and "Company details"', async ({ page }) => {
+  test('sits between the memberships and the company details', async ({ page }) => {
     await page.goto('/about');
     const order = await page.evaluate(() =>
       Array.from(document.querySelectorAll('section[aria-labelledby]')).map((s) =>
@@ -34,7 +32,7 @@ test.describe('about recognition timeline', () => {
       ),
     );
     const i = order.indexOf('recognition-title');
-    expect(order[i - 1]).toBe('how-title');
+    expect(order[i - 1]).toBe('badges-title');
     expect(order[i + 1]).toBe('facts-title');
   });
 

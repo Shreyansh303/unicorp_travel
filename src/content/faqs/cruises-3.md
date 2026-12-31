@@ -6,4 +6,4 @@ order: 3
 demo: false
 ---
 
-Yes. We can book flights to the departure port, hotel nights before and after, and transfers, so the whole trip is planned together.
+Yes. We book flights to the departure port, hotel nights before and after the cruise, and transfers.

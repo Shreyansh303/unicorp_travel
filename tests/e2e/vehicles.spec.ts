@@ -13,7 +13,7 @@ const vehicles = [
 test('the car rental page shows both company vehicles', async ({ page }) => {
   await page.goto('/services/car-coach');
   const section = page.locator('section[aria-labelledby="vehicles-title"]');
-  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Our premium vehicles');
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText(/Our own vehicles/);
   const cards = section.locator('.vehicle');
   await expect(cards).toHaveCount(vehicles.length);
   for (const [i, vehicle] of vehicles.entries()) {

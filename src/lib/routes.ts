@@ -10,7 +10,7 @@ export const routes = {
   corporate: '/corporate-travel',
   holidays: '/holidays',
   services: '/services',
-  planMyTrip: '/plan-my-trip',
+  planMyTrip: '/holidays/plan-my-trip',
   proposal: '/request-a-proposal',
   contact: '/contact',
   faqs: '/faqs',

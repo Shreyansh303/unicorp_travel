@@ -4,19 +4,16 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import Section from '../../components/ui/Section.astro';
 import Button from '../../components/ui/Button.astro';
 import Link from '../../components/ui/Link.astro';
-import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import TickList from '../../components/ui/TickList.astro';
-import RouteLine from '../../components/motion/RouteLine.astro';
-import Stagger from '../../components/motion/Stagger.astro';
-import Reveal from '../../components/motion/Reveal.astro';
-import Parallax from '../../components/motion/Parallax.astro';
+import Title from '../../components/ui/Title.astro';
 import Accordion from '../../components/ui/Accordion.astro';
+import PageBanner from '../../components/ui/PageBanner.astro';
 import Photo from '../../components/ui/Photo.astro';
 import EnquirySection from '../../components/forms/EnquirySection.astro';
 import { getPackages, type PackageEntry } from '../../lib/content';
-import { callHref, mobile, whatsappFor } from '../../lib/enquiry';
+import { callHref } from '../../lib/enquiry';
 import { formatINR } from '../../lib/format';
-import { coverWidth, phoneQuality, photoSet } from '../../lib/photo';
+import { photoSet } from '../../lib/photo';
 import { packageTypeLabels, priceFootnote, regionLabels, themeLabels } from '../../lib/packages';
 import { routes } from '../../lib/routes';
 
@@ -32,31 +29,16 @@ interface Props {
 const { pkg } = Astro.props;
 const data = pkg.data;
 const topic = `your ${data.title} package`;
-const highlightTones = ['tone-red', 'tone-white', 'tone-ink', 'tone-white', 'tone-red', 'tone-ink'];
-const first = data.destinations[0];
-const last = data.destinations.at(-1);
-const route = data.destinations.join(' · ');
+const tripType = [
+  packageTypeLabels[data.type],
+  regionLabels[data.region],
+  ...data.themes.map((theme) => themeLabels[theme]),
+].join(' · ');
 const gallery = data.images.gallery[0];
 const photos = data.images.gallery;
 
-// Photos cropped to their frames (src/lib/photo.ts). The hero is the 4:5 arch from 768px (516px
-// wide from 1280px, 27rem on tablets) and a full-bleed photo of fixed height on phones, which keeps
-// the photo's own shape. The itinerary photo is 4:3, desktop only, scaled 1.18 by the parallax.
-// The phone gallery is 16:10.
-const heroSrc = data.images.hero.src;
-const heroPhoto = await photoSet(heroSrc, [
-  {
-    media: '(max-width: 767.98px)',
-    widths: [640, 750, 828, 960, 1080, 1280, 1640],
-    quality: phoneQuality,
-    sizes: `(max-height: 700px) ${coverWidth(heroSrc, '100vw', '13.5rem')}, ${coverWidth(heroSrc, '100vw', '20rem')}`,
-  },
-  {
-    aspect: 4 / 5,
-    widths: [400, 560, 720, 880, 1040, 1280],
-    sizes: '(min-width: 1280px) 516px, (min-width: 1024px) calc(45.5vw - 4rem), 27rem',
-  },
-]);
+// Photos cropped to their frames (src/lib/photo.ts): the itinerary photo is 4:3 and for desktops
+// only, the phone gallery is 16:10.
 const galleryPhoto = gallery
   ? await photoSet(gallery.src, [
       {
@@ -74,15 +56,6 @@ const phonePhotos = await Promise.all(
     ]),
   })),
 );
-
-// One wave per day, so the line has a bend beside each stop.
-const days = data.itinerary.length;
-const segment = 1000 / days;
-const itineraryPath = Array.from({ length: days }, (_, index) => {
-  const y = segment * (index + 1);
-  const bend = index % 2 === 0 ? 36 : 4;
-  return `S${bend} ${(y - segment / 2).toFixed(0)} 20 ${y.toFixed(0)}`;
-}).join(' ');
 
 // Phones: the itinerary and the price list become accordion rows (the markup below stays for 768 px+).
 const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -104,153 +77,76 @@ const priceRows = [
   topic={topic}
   enquireBar
   image={data.images.hero}
-  enquiry={{
-    title: 'Like the look of',
-    accent: 'this trip?',
-    text: `Tell us your dates and who is travelling, and we will send a plan and a price for ${data.title}. Changes are welcome.`,
-  }}
+  enquiry={false}
 >
-  <Section tone="paper" spacing="none" aria-labelledby="page-title">
-    <div class="pk-grid">
-      <div class="pk-copy">
-        <Breadcrumbs
-          class="pk-crumbs"
-          items={[
-            { label: 'Home', href: routes.home },
-            { label: 'Holidays', href: routes.holidays },
-            { label: data.title },
-          ]}
-        />
-        <h1 id="page-title" class="t-display pk-title">
-          {data.title}
-        </h1>
-        <p class="t-lede hero-enter">{data.summary}</p>
-        <ul class="pk-chips hero-enter">
-          <li class="pk-chip-red">
-            {data.duration.days} days, {data.duration.nights} nights
-          </li>
-          <li class="pk-chip-ink">
-            {packageTypeLabels[data.type]} · {regionLabels[data.region]}
-          </li>
-          {data.themes.map((theme) => (
-            <li class="pk-chip-line">{themeLabels[theme]}</li>
-          ))}
-        </ul>
-        <div class="pk-price hero-enter" style="--enter-index: 2">
-          <p>
-            Starting from <strong>{formatINR(data.fromPrice)}*</strong>
-          </p>
-          <p class="pk-basis">{data.priceBasis}</p>
-          <p class="pk-note">{priceFootnote}</p>
-        </div>
-        <div class="pk-actions hero-enter" style="--enter-index: 3">
-          {mobile && (
-            <Button href={whatsappFor(topic)} size="lg" iconStart="whatsapp" external>
-              Ask about this trip
-            </Button>
-          )}
-          {callHref && (
-            <Button href={callHref} variant="secondary" size="lg" iconStart="phone">
-              Call us
-            </Button>
-          )}
-        </div>
-        <div class="pk-formlink">
-          <Link href="#enquire" variant="standalone">
-            Or send your dates with the form
-          </Link>
-        </div>
-        <div class="pk-strip">
-          <dl class="pk-stats">
-            <div>
-              <dt>Duration</dt>
-              <dd>{data.duration.days} days</dd>
-              <dd class="pk-sub">{data.duration.nights} nights</dd>
-            </div>
-            <div>
-              <dt>Starting from</dt>
-              <dd>{formatINR(data.fromPrice)}*</dd>
-            </div>
-          </dl>
-          <p class="pk-strip-basis">{data.priceBasis}</p>
-        </div>
-        <Button
-          size="lg"
-          class="pk-enquire"
-          data-open-enquiry
-          data-needs-js
-          aria-controls="enquiry-fold"
-        >
-          Enquire about this trip
-        </Button>
-        {/* Phones: the tax note sits under the button, so the button stays above the call bar. */}
-        <p class="pk-strip-note">{priceFootnote}</p>
+  <PageBanner
+    title={data.title}
+    lede={data.summary}
+    crumbs={[
+      { label: 'Home', href: routes.home },
+      { label: 'Holidays', href: routes.holidays },
+      { label: data.title },
+    ]}
+    image={data.images.hero}
+  >
+    <dl slot="facts" class="trip-facts">
+      <div>
+        <dt>Duration</dt>
+        <dd>
+          {data.duration.days} days, {data.duration.nights} nights
+        </dd>
       </div>
-      <figure class="arch pk-arch">
-        <Photo set={heroPhoto} alt={data.images.hero.alt} loading="eager" fetchpriority="high" />
-      </figure>
-    </div>
-  </Section>
+      <div>
+        <dt>Starting from</dt>
+        <dd>{formatINR(data.fromPrice)}*</dd>
+      </div>
+      <div class="trip-type">
+        <dt>Trip type</dt>
+        <dd>{tripType}</dd>
+      </div>
+    </dl>
+    <Button href="#enquire" data-open-enquiry>
+      Enquire about this trip
+    </Button>
+    {callHref && (
+      <Button href={callHref} variant="secondary" iconStart="phone">
+        Call us
+      </Button>
+    )}
+    <p slot="after" class="trip-price-note">
+      *Estimated price {data.priceBasis}.
+    </p>
+  </PageBanner>
 
-  <Section tone="sand" rounded aria-labelledby="highlights-title" class="sec-compact">
-    <div data-reveal class="section-head">
-      <h2 id="highlights-title" class="t-h2">
-        The good <span class="t-accent">bits</span>
-      </h2>
-      <p>
-        What this trip is built around, from {first}
-        {last && last !== first ? ` to ${last}` : ''}.
-      </p>
-    </div>
-    <Stagger as="ul" class="hl-grid">
-      {data.highlights.map((item, index) => (
-        <li class:list={['hl-card', highlightTones[index % highlightTones.length]]}>
-          <span class="hl-num" aria-hidden="true">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <p class="hl-text">{item}</p>
-        </li>
+  <Section tone="ink" aria-labelledby="highlights-title">
+    <Title id="highlights-title" class="t-h2" text="Highlights" />
+    <ul class="highlights">
+      {data.highlights.map((item) => (
+        <li>{item}</li>
       ))}
-    </Stagger>
+    </ul>
   </Section>
 
-  <Section tone="paper" aria-labelledby="itinerary-title" class="sec-compact">
+  <Section tone="paper" aria-labelledby="itinerary-title">
     <div class="itin-grid">
       <div class="itin-head">
-        <h2 id="itinerary-title" class="t-h2">
-          Day by day
-        </h2>
-        <p class="t-muted">
-          Follow the line through {route}.
-        </p>
+        <Title id="itinerary-title" class="t-h2" text="Day by day" />
+        <p class="t-muted">{data.destinations.join(' · ')}</p>
         {gallery && galleryPhoto && (
-          <Parallax class="itin-photo">
-            <Photo set={galleryPhoto} alt={gallery.alt} />
-          </Parallax>
+          <Photo set={galleryPhoto} alt={gallery.alt} class="itin-photo" />
         )}
       </div>
-      <div class="itin">
-        <RouteLine
-          class="itin-line"
-          d={`M20 0 ${itineraryPath}`}
-          viewBox="0 0 40 1000"
-          preserveAspectRatio="none"
-          draw="scroll"
-          strokeWidth={4}
-        />
-        <ol>
-          {data.itinerary.map((stop) => (
-            <Reveal as="li" class="day">
-              <span class="day-num" aria-hidden="true">
-                {stop.day}
-              </span>
-              <p class="t-eyebrow">Day {stop.day}</p>
-              <h3 class="t-h3">{stop.title}</h3>
+      <ol class="itin">
+        {data.itinerary.map((stop) => (
+          <li class="day">
+            <p class="day-num">Day {stop.day}</p>
+            <div>
+              <h3>{stop.title}</h3>
               <p class="day-text">{stop.description}</p>
-            </Reveal>
-          ))}
-        </ol>
-      </div>
+            </div>
+          </li>
+        ))}
+      </ol>
       <div class="pk-phone">
         <Accordion id="day-acc" items={dayRows} open={[0]} phoneRows />
         <div class="pk-gallery" role="region" aria-label="Photos from this trip">
@@ -266,28 +162,25 @@ const priceRows = [
     </div>
   </Section>
 
-  <Section tone="white" aria-labelledby="included-title" class="sec-compact">
-    <div data-reveal class="section-head">
-      <h2 id="included-title" class="t-h2">
-        What the price covers
-      </h2>
-      <p>
-        The estimated price is {data.priceBasis}. We confirm everything in writing before you book.
-      </p>
-    </div>
+  <Section tone="burgundy" aria-labelledby="included-title">
+    <Title id="included-title" class="t-h2" text="What the price covers" />
+    <p class="section-lede">
+      The estimated price is {data.priceBasis}. We confirm everything in writing before you book.
+    </p>
     <div class="inc-grid">
       <div class="inc-col">
-        <h3 class="t-h4">Included</h3>
+        <h3>Included</h3>
         <TickList items={data.inclusions} />
       </div>
       <div class="inc-col">
-        <h3 class="t-h4">Not included</h3>
+        <h3>Not included</h3>
         <TickList items={data.exclusions} mark="close" />
       </div>
     </div>
     <div class="pk-phone inc-acc">
       <Accordion id="price-acc" items={priceRows} phoneRows />
     </div>
+    <p class="inc-note">{priceFootnote}</p>
     <p class="inc-more">
       <Link href={routes.holidays} variant="standalone">
         See all holidays
@@ -296,8 +189,7 @@ const priceRows = [
   </Section>
 
   <EnquirySection
-    title="Ask about"
-    accent="this trip."
+    title="Enquire about this trip"
     intro={`Tell us your dates and who is travelling, and send it to us on WhatsApp or by email. Or ask for a call back about ${data.title}.`}
     topic={`the ${data.title} holiday`}
     formType="holiday"
@@ -305,243 +197,121 @@ const priceRows = [
     prefill={{ holiday: data.title }}
     packageRef={pkg.id}
     foldLabel="Enquire about this trip"
-    class="sec-compact"
-    rounded
   />
 </PageLayout>
 
 <style>
-  .pk-grid {
+  /* Trip facts in the banner, above the introduction. */
+  .trip-facts {
     display: grid;
-    gap: var(--space-10);
-    padding-block: var(--space-6) var(--space-16);
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4) var(--space-10);
+    margin-bottom: var(--space-5);
   }
 
-  .pk-copy {
-    display: grid;
-    gap: var(--space-5);
-    justify-items: start;
-    align-content: center;
-    min-width: 0;
+  .trip-type {
+    grid-column: 1 / -1;
   }
 
-  .pk-title {
-    font-size: clamp(2.75rem, 1.4rem + 5.4vw, 6rem);
-  }
-
-  .pk-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .pk-chips li {
-    padding: var(--space-1) var(--space-4);
-    border-radius: var(--radius-pill);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-bold);
-  }
-
-  .pk-chip-red {
-    background: var(--red-600);
-    color: var(--white);
-  }
-
-  .pk-chip-ink {
-    background: var(--ink);
-    color: var(--white);
-  }
-
-  .pk-chip-line {
-    box-shadow: inset 0 0 0 1.5px var(--ink);
-  }
-
-  .pk-price p:first-child {
+  .trip-facts dt {
     color: var(--text-muted);
-  }
-
-  .pk-price strong {
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    letter-spacing: -0.03em;
-    color: var(--text);
-  }
-
-  .pk-basis,
-  .pk-note {
     font-size: var(--text-sm);
-    color: var(--text-muted);
   }
 
-  .pk-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-
-  .pk-arch {
-    aspect-ratio: 4 / 5;
-    width: min(100%, 27rem);
-    justify-self: center;
-  }
-
-  .pk-arch :global(picture) {
-    display: block;
-    height: 100%;
-  }
-
-  @media (min-width: 1024px) {
-    .pk-grid {
-      grid-template-columns: 1.2fr 1fr;
-      gap: var(--space-16);
-      padding-block: var(--space-12) var(--space-24);
-    }
-
-    .pk-arch {
-      width: 100%;
-    }
-  }
-
-  /* Highlights */
-  .hl-grid {
-    display: grid;
-    gap: var(--space-4);
-  }
-
-  @media (min-width: 768px) {
-    .hl-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .hl-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .hl-card {
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
-    min-height: 10rem;
-    padding: var(--space-6);
-    border-radius: var(--radius-lg);
-    background: var(--bg);
-    color: var(--text);
-  }
-
-  .hl-card.tone-white {
-    box-shadow: inset 0 0 0 1px var(--sand-200);
-  }
-
-  .hl-num {
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    font-weight: var(--weight-black);
-    line-height: 1;
-    color: var(--accent-display);
-  }
-
-  .hl-text {
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
+  .trip-facts dd {
+    margin: 0;
+    font-size: 1.375rem;
     font-weight: var(--weight-bold);
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
   }
 
-  /* Itinerary */
+  .trip-type dd {
+    font-size: 1.0625rem;
+    font-weight: var(--weight-medium);
+  }
+
+  .trip-price-note {
+    max-width: 54ch;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+    margin-top: var(--space-10);
+  }
+
+  .highlights li {
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--border);
+    font-size: 1.25rem;
+    font-weight: var(--weight-bold);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
   .itin-grid {
     display: grid;
-    gap: var(--space-10);
+    grid-template-columns: 5fr 7fr;
+    gap: 5rem;
   }
 
   .itin-head {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
     display: grid;
     gap: var(--space-4);
-    align-content: start;
+    align-self: start;
   }
 
-  .itin-head :global(.itin-photo) {
-    display: none;
-  }
-
-  @media (min-width: 1024px) {
-    .itin-grid {
-      grid-template-columns: 5fr 7fr;
-      gap: 5rem;
-    }
-
-    .itin-head {
-      position: sticky;
-      top: calc(var(--header-height) + var(--space-6));
-      align-self: start;
-    }
-
-    .itin-head :global(.itin-photo) {
-      display: block;
-      aspect-ratio: 4 / 3;
-      margin-top: var(--space-4);
-    }
-  }
-
-  .itin {
-    position: relative;
-    padding-left: var(--space-16);
-  }
-
-  .itin :global(.itin-line) {
-    position: absolute;
-    top: 1.25rem;
-    left: 0.25rem;
-    width: 40px;
-    height: calc(100% - 2.5rem);
+  .itin-head :global(.itin-photo img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin-top: var(--space-4);
+    object-fit: cover;
+    border-radius: var(--radius-lg);
   }
 
   .day {
-    position: relative;
     display: grid;
-    gap: var(--space-2);
-    padding-bottom: var(--space-12);
+    grid-template-columns: 5rem 1fr;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--stone-300);
   }
 
   .day:last-child {
-    padding-bottom: 0;
+    border-bottom: 1px solid var(--stone-300);
   }
 
   .day-num {
-    position: absolute;
-    top: 0;
-    left: calc(var(--space-16) * -1);
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    background: var(--red-600);
-    color: var(--white);
-    font-family: var(--font-display);
+    padding-top: 0.15rem;
+    color: var(--accent-text);
+    font-weight: var(--weight-bold);
+  }
+
+  .day h3,
+  .inc-col h3 {
     font-size: 1.25rem;
-    font-weight: var(--weight-black);
-    box-shadow: 0 0 0 5px var(--paper);
+    line-height: 1.35;
   }
 
   .day-text {
     max-width: var(--measure);
+    margin-top: 0.35rem;
     color: var(--text-muted);
   }
 
-  /* Inclusions */
   .inc-grid {
     display: grid;
-    gap: var(--space-10);
-  }
-
-  @media (min-width: 768px) {
-    .inc-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-10) var(--space-16);
+    margin-top: var(--space-10);
   }
 
   .inc-col {
@@ -550,184 +320,83 @@ const priceRows = [
     align-content: start;
   }
 
-  .inc-more {
+  .inc-note {
+    max-width: 70ch;
     margin-top: var(--space-10);
+    color: var(--text-muted);
+    font-size: 0.9375rem;
   }
 
-  /* Desktop: the phone-only pieces stay out. */
-  .pk-strip,
-  .pk-strip-note,
-  .pk-copy :global(.pk-enquire),
+  .inc-more {
+    margin-top: var(--space-6);
+  }
+
+  /* Phones only: the day and price accordions and the photo row. */
   .pk-phone {
     display: none;
   }
 
-  /* Phones: full-bleed photo, then a cream sheet with the title, the facts and one button. */
-  @media (max-width: 767.98px) {
-    .pk-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      padding-block: 0;
-      margin-inline: calc(-1 * var(--gutter));
+  @media (max-width: 1023.98px) {
+    .itin-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
     }
 
-    .pk-arch {
-      order: -1;
-      width: 100%;
-      height: 20rem;
-      aspect-ratio: auto;
-      border-radius: 0;
+    .itin-head {
+      position: static;
     }
 
-    .pk-copy {
-      position: relative;
-      z-index: var(--z-raised);
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--space-4);
-      margin-top: -2rem;
-      padding: 2rem 1.25rem;
-      border-radius: 2rem 2rem 0 0;
-      background: var(--paper);
-    }
-
-    .pk-title {
-      order: 1;
-      font-size: 2.5rem;
-      line-height: 1;
-      letter-spacing: -0.04em;
-    }
-
-    .pk-strip {
-      order: 2;
-      display: grid;
-      gap: var(--space-2);
-    }
-
-    .pk-copy :global(.pk-enquire) {
-      order: 3;
-      display: inline-flex;
-      width: 100%;
-      min-height: 3.5rem;
-      font-size: 1.0625rem;
-    }
-
-    .pk-strip-note {
-      order: 3;
-      display: block;
-      font-size: 0.8125rem;
-      color: var(--text-muted);
-    }
-
-    .pk-chips {
-      order: 4;
-    }
-
-    .pk-copy > .t-lede {
-      order: 5;
-      font-size: 1.0625rem;
-      line-height: 1.55;
-      color: var(--stone-600);
-    }
-
-    .pk-copy > :global(.pk-crumbs) {
-      order: 6;
-    }
-
-    .pk-chip-red,
-    .pk-price,
-    .pk-actions,
-    .pk-formlink {
+    .itin-head :global(.itin-photo) {
       display: none;
     }
+  }
 
-    .pk-stats {
-      display: grid;
-      grid-template-columns: 0.8fr 1.4fr;
-      margin: 0;
+  @media (max-width: 767.98px) {
+    .trip-facts {
+      gap: var(--space-2) var(--space-8);
+      margin-bottom: var(--space-3);
     }
 
-    .pk-stats > div {
-      display: grid;
-      align-content: start;
-      padding-inline: var(--space-3);
-      border-left: 1px solid var(--sand-200);
-    }
-
-    .pk-stats > div:first-child {
-      padding-left: 0;
-      border-left: 0;
-    }
-
-    .pk-stats dt {
+    .trip-facts dt {
       font-size: 0.8125rem;
-      color: var(--text-muted);
     }
 
-    .pk-stats dd {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      font-weight: var(--weight-bold);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+    .trip-facts dd {
+      font-size: 1.125rem;
     }
 
-    .pk-stats dd.pk-sub {
-      font-family: var(--font-text);
+    .trip-type dd {
+      font-size: 0.9375rem;
+    }
+
+    .trip-price-note {
       font-size: 0.8125rem;
-      font-weight: var(--weight-medium);
-      letter-spacing: 0;
-      color: var(--text-muted);
     }
 
-    .pk-strip-basis {
-      font-size: 0.8125rem;
-      color: var(--text-muted);
+    .highlights {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      margin-top: var(--space-5);
+    }
+
+    .highlights li {
+      padding-block: var(--space-4);
+      font-size: 1.125rem;
+    }
+
+    .itin,
+    .inc-grid {
+      display: none;
     }
 
     .pk-phone {
       display: block;
     }
 
-    /* Highlights: a compact numbered list. */
-    .hl-grid {
-      gap: 0;
-      border-top: 1px solid var(--sand-200);
-    }
-
-    .hl-card,
-    .hl-card.tone-white {
-      grid-template-columns: 2.25rem 1fr;
-      align-items: baseline;
-      gap: var(--space-2);
-      min-height: 0;
-      padding: var(--space-4) 0;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
-      color: var(--ink);
-      border-bottom: 1px solid var(--sand-200);
-    }
-
-    .hl-num {
-      font-size: var(--text-lg);
-      color: var(--red-700);
-    }
-
-    .hl-text {
-      font-size: 1.1875rem;
-    }
-
-    /* Day by day */
-    .itin-grid {
-      gap: var(--space-4);
-    }
-
-    .itin {
-      display: none;
+    .inc-acc,
+    .inc-note,
+    .inc-more {
+      margin-top: var(--space-5);
     }
 
     .pk-gallery {
@@ -759,27 +428,11 @@ const priceRows = [
       border-radius: var(--radius-lg);
     }
 
-    /* What the price covers */
-    .inc-grid {
-      display: none;
-    }
-
-    .inc-more {
-      margin-top: var(--space-4);
-    }
-
     .inc-acc :global(.inc-list) {
       display: grid;
       gap: var(--space-2);
       padding-left: var(--space-5);
       list-style: disc;
-    }
-  }
-
-  /* Short phones (e.g. 375x667): a shorter photo keeps the button above the bottom bar. */
-  @media (max-width: 767.98px) and (max-height: 700px) {
-    .pk-arch {
-      height: 11.5rem;
     }
   }
 </style>

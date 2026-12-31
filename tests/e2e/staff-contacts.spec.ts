@@ -1,21 +1,23 @@
 /**
- * Staff desks and directors: International, domestic and accounts on /contact, the visa desk only
- * on the visa service page, directors on /about. Nothing in the header, footer or other pages.
+ * Staff desks: every desk with its people on /contact and /about, the visa desk also on the visa
+ * service page. Nothing in the header, footer or other pages.
  */
 import { expect, test } from '@playwright/test';
-import { desksFor, mailtoHref, shown, site, telHref } from '../../src/config/site';
+import { desksFor, mailtoHref, site, staffDesks, telHref } from '../../src/config/site';
 import { allRoutes } from '../routes';
 
-const contactDesks = desksFor('contact');
+const allDesks = staffDesks();
 const visaDesks = desksFor('visa-passport');
 const visaPath = '/services/visa-passport';
+const visaPages = [visaPath, '/contact', '/about'];
 
 test('the facts list the right desks for each page', () => {
-  expect(contactDesks.map((desk) => desk.id)).toEqual([
-    'management',
-    'international',
-    'domestic',
+  expect(allDesks.map((desk) => desk.id).sort()).toEqual([
     'accounts',
+    'domestic',
+    'international',
+    'management',
+    'visa',
   ]);
   expect(visaDesks.map((desk) => desk.id)).toEqual(['visa']);
 });
@@ -28,29 +30,31 @@ for (const viewport of [
   test.describe(`at ${viewport.width}px`, () => {
     test.use({ viewport });
 
-    test('/contact shows management and the three desks with tel and mailto links', async ({
-      page,
-    }) => {
-      await page.goto('/contact');
-      await expect(page.getByRole('heading', { level: 2, name: 'Who to contact' })).toBeVisible();
-      for (const desk of contactDesks) {
-        const block = page.locator(`[data-desk="${desk.id}"]`);
-        await expect(block.getByRole('heading', { name: desk.name })).toBeVisible();
-        for (const person of desk.people) {
-          const item = block.locator('li', { hasText: person.name });
-          await expect(item.locator(`a[href="${telHref(person.phone)}"]`)).toBeVisible();
-          await expect(item.locator(`a[href="${mailtoHref(person.email)}"]`)).toBeVisible();
+    for (const [path, title] of [
+      ['/contact', 'Department contacts'],
+      ['/about', 'Our team'],
+    ] as const) {
+      test(`${path} shows every desk with tel and mailto links`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
+        for (const desk of allDesks) {
+          const block = page.locator(`[data-desk="${desk.id}"]`);
+          await expect(block.getByRole('heading', { name: desk.name })).toBeVisible();
+          for (const person of desk.people) {
+            const item = block.locator('li', { hasText: person.name });
+            await expect(item.locator(`a[href="${telHref(person.phone)}"]`)).toBeVisible();
+            await expect(item.locator(`a[href="${mailtoHref(person.email)}"]`)).toBeVisible();
+          }
         }
-      }
-      await expect(page.locator('[data-desk="visa"]')).toHaveCount(0);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-      ).toBe(true);
-    });
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        ).toBe(true);
+      });
+    }
 
     test('the visa service page shows the visa desk', async ({ page }) => {
       await page.goto(visaPath);
-      await expect(page.getByRole('heading', { name: 'Talk to the visa desk' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Visa desk' })).toBeVisible();
       const block = page.locator('[data-desk="visa"]');
       for (const person of visaDesks.flatMap((desk) => desk.people)) {
         const item = block.locator('li', { hasText: person.name });
@@ -64,13 +68,13 @@ for (const viewport of [
   });
 }
 
-test('the visa desk appears on no other page and staff are not in the header or footer', async ({
+test('the visa desk appears on no other page, and staff are not in the header or footer', async ({
   page,
 }) => {
   const visaOnly = visaDesks.flatMap((desk) => desk.people.map((person) => person.phone.e164));
   for (const path of allRoutes) {
     await page.goto(path);
-    if (path !== visaPath) {
+    if (!visaPages.includes(path)) {
       await expect(page.locator('[data-desk="visa"]')).toHaveCount(0);
       for (const e164 of visaOnly) {
         // Shared numbers (such as the approved domestic mobile) may appear elsewhere; the visa
@@ -93,15 +97,6 @@ test('the visa desk appears on no other page and staff are not in the header or 
         page.locator(`${region} a[href="mailto:domestic@unicorptravel.com"]`),
       ).toHaveCount(0);
     }
-  }
-});
-
-test('/about shows both directors with their titles', async ({ page }) => {
-  await page.goto('/about');
-  const directors = shown(site.directors) ?? [];
-  expect(directors).toHaveLength(2);
-  for (const director of directors) {
-    await expect(page.getByText(`${director.name}, ${director.title}`)).toBeVisible();
   }
 });
 

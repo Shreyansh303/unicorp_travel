@@ -37,33 +37,33 @@ for (const width of widths) {
   }
 }
 
-// Once more with motion on, so axe sees the pages after their reveals and route lines have run.
+// Once more with motion on, so axe sees the pages after their reveals have run.
 for (const path of [...allRoutes, '/no-such-page']) {
   test(`${path} has no axe violations at 1366px with motion on`, async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(path);
     await scrollThrough(page);
-    // Let reveal transitions (700ms plus stagger) and the hero route draw settle.
+    // Let reveal transitions (700ms plus stagger) settle.
     await page.waitForTimeout(1500);
     const results = await new AxeBuilder({ page }).withTags(tags).analyze();
     expect(summarise(results.violations)).toEqual([]);
   });
 }
 
-test('FAQ accordions have no axe violations when open', async ({ page }) => {
+test('an open FAQ answer has no axe violations', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto('/faqs');
-  const first = page.locator('[data-accordion-button]').first();
-  await first.click();
-  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  const first = page.locator('.faq-list details').first();
+  await first.locator('summary').click();
+  await expect(first).toHaveAttribute('open');
   const results = await new AxeBuilder({ page }).withTags(tags).analyze();
   expect(summarise(results.violations)).toEqual([]);
 });
 
 // The hero crossfade pages with every photo in place, mid-crossfade.
 for (const width of widths) {
-  for (const path of ['/holidays', '/services', '/plan-my-trip']) {
+  for (const path of ['/holidays', '/services', '/holidays/plan-my-trip']) {
     test(`${path} has no axe violations at ${width}px with the hero crossfade running`, async ({
       page,
     }) => {

@@ -1,16 +1,18 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import PageLayout from '../../layouts/PageLayout.astro';
-import PageHero from '../../components/ui/PageHero.astro';
-import Section from '../../components/ui/Section.astro';
 import Button from '../../components/ui/Button.astro';
-import Link from '../../components/ui/Link.astro';
-import TickList from '../../components/ui/TickList.astro';
-import HowItWorks from '../../components/ui/HowItWorks.astro';
-import Accordion from '../../components/ui/Accordion.astro';
 import ContactDesks from '../../components/ui/ContactDesks.astro';
+import FaqSplit from '../../components/ui/FaqSplit.astro';
+import OtherLinks from '../../components/ui/OtherLinks.astro';
+import PageBanner from '../../components/ui/PageBanner.astro';
+import Section from '../../components/ui/Section.astro';
+import StepsBand from '../../components/ui/StepsBand.astro';
+import TickList from '../../components/ui/TickList.astro';
+import Title from '../../components/ui/Title.astro';
 import VehicleCards from '../../components/ui/VehicleCards.astro';
 import EnquirySection from '../../components/forms/EnquirySection.astro';
+import ProposalSection from '../../components/forms/ProposalSection.astro';
 import {
   getFaqsForService,
   getServicesByCategory,
@@ -18,8 +20,9 @@ import {
   type ServiceEntry,
 } from '../../lib/content';
 import { desksFor } from '../../config/site';
-import { callHref, mobile, whatsappFor } from '../../lib/enquiry';
+import { callHref } from '../../lib/enquiry';
 import { midSentence, routes, serviceHref, serviceLabel } from '../../lib/routes';
+import { serviceSteps } from '../../lib/service-steps';
 
 export const getStaticPaths = (async () => {
   const related = await getServicesByCategory('related');
@@ -41,28 +44,23 @@ const { service, faqs, all } = Astro.props;
 const data = service.data;
 const label = serviceLabel(service);
 const topic = midSentence(data.title);
-const topicShort = midSentence(label);
-// The visa desk shows on the visa service page only.
+// Company events end with a proposal request; the other services end with the enquiry form.
+const events = service.id === 'mice';
 const desks = service.id === 'visa-passport' ? desksFor('visa-passport') : [];
-const otherServices = all.filter((item) => item.id !== service.id);
+const others = all
+  .filter((item) => item.id !== service.id)
+  .map((item) => ({ href: serviceHref(item), label: serviceLabel(item) }));
 ---
 
 <PageLayout
   title={data.seo.title}
   description={data.seo.description}
   topic={topic}
-  mood="corporate"
   image={data.image}
-  enquiry={{
-    title: `${label}?`,
-    accent: 'Ask us.',
-    text: 'Send a short note with your dates and what you need. We will reply with what is involved and the next steps.',
-    next: 'contact',
-  }}
+  enquiry={false}
 >
-  <PageHero
-    title={data.title}
-    eyebrow="Travel services"
+  <PageBanner
+    title={data.heading}
     lede={data.intro}
     crumbs={[
       { label: 'Home', href: routes.home },
@@ -70,267 +68,165 @@ const otherServices = all.filter((item) => item.id !== service.id);
       { label },
     ]}
     image={data.image}
-    mood="corporate"
-    compact
   >
-    <div class="hero-actions">
-      {mobile && (
-        <Button href={whatsappFor(topic)} size="lg" iconStart="whatsapp" external>
-          Ask on WhatsApp
-        </Button>
-      )}
-      {callHref && (
-        <Button href={callHref} variant="secondary" size="lg" iconStart="phone">
-          Call us
-        </Button>
-      )}
-    </div>
-    <div class="hero-link">
-      <Link href="#enquire" variant="standalone">
-        Or send the details with the form
-      </Link>
-    </div>
-  </PageHero>
-
-  <Section tone="sand" mood="corporate" aria-labelledby="handle-title" class="sec-compact">
-    <div class="handle-grid">
-      <div>
-        <h2 id="handle-title" class="t-h2">
-          What we handle
-        </h2>
-      </div>
-      <TickList items={data.whatWeHandle} class="handle-list" />
-    </div>
-    {data.whoItsFor && data.whoItsFor.length > 0 && (
-      <div class="who">
-        <h3 class="t-h4">Who it is for</h3>
-        <ul class="who-list">
-          {data.whoItsFor.map((item) => (
-            <li>{item}</li>
-          ))}
-        </ul>
-      </div>
+    <Button href={events ? '#proposal' : '#enquire'}>
+      {events ? 'Request a proposal' : 'Make an enquiry'}
+    </Button>
+    {callHref && (
+      <Button href={callHref} variant="secondary" iconStart="phone">
+        Call us
+      </Button>
     )}
-  </Section>
+  </PageBanner>
+
+  {data.offerings && (
+    <Section tone="ink" aria-labelledby="offerings-title">
+      <Title id="offerings-title" class="t-h2" text="Events we plan" />
+      <dl class="offerings">
+        {data.offerings.map((item) => (
+          <div>
+            <dt>{item.title}</dt>
+            <dd>{item.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+  )}
+
+  {data.whatWeHandle && (
+    <Section tone="ink" aria-labelledby="handle-title" class={events ? 'handle-after' : undefined}>
+      <div class="handle">
+        <Title
+          id="handle-title"
+          class="t-h2"
+          text={events ? 'Arrangements we coordinate' : 'How we assist'}
+        />
+        <div>
+          <TickList items={data.whatWeHandle} class="handle-list" />
+          {data.note && (
+            <p class="note">
+              <strong>Please note.</strong> {data.note}
+            </p>
+          )}
+        </div>
+      </div>
+    </Section>
+  )}
 
   {data.vehicles && data.vehicles.length > 0 && (
-    <Section tone="paper" mood="corporate" aria-labelledby="vehicles-title" class="sec-compact">
-      <div data-reveal class="section-head">
-        <h2 id="vehicles-title" class="t-h2">
-          Our premium vehicles
-        </h2>
-        <p>Company-owned and chauffeur-driven, for trips across North India.</p>
-      </div>
+    <Section tone="paper" aria-labelledby="vehicles-title">
+      <Title id="vehicles-title" class="t-h2" text="Our own vehicles" />
+      {data.vehiclesIntro && <p class="section-lede">{data.vehiclesIntro}</p>}
       <VehicleCards vehicles={data.vehicles} />
     </Section>
   )}
 
-  <Section tone="white" mood="corporate" aria-labelledby="how-title" class="sec-compact">
-    <div data-reveal class="section-head">
-      <h2 id="how-title" class="t-h2">
-        How it works
-      </h2>
-      <p>You tell us what you need, we propose, and nothing goes ahead until you agree.</p>
-    </div>
-    <HowItWorks steps={data.howItWorks} swipe />
-  </Section>
-
-  {faqs.length > 0 && (
-    <Section tone="paper" mood="corporate" aria-labelledby="faq-title" class="sec-compact">
-      <div data-reveal class="section-head">
-        <h2 id="faq-title" class="t-h2">
-          Questions
-        </h2>
-        <p>
-          Short answers to common questions. <Link href={routes.faqs}>See all FAQs</Link>.
-        </p>
-      </div>
-      <Accordion
-        id={`faq-${service.id}`}
-        items={faqs.map((faq) => ({ title: faq.data.question, body: faq.rendered?.html ?? '' }))}
-        phoneRows
-      />
-    </Section>
-  )}
-
-  {desks.length > 0 && (
-    <Section
-      tone="white"
-      mood="corporate"
-      spacing="tight"
-      aria-labelledby="visa-desk-title"
-      class="desk-section"
-    >
-      <h2 id="visa-desk-title" class="t-h4 desk-section-title">
-        Talk to the visa desk
-      </h2>
-      <ContactDesks desks={desks} headingLevel={4} class="visa-desk" />
-    </Section>
-  )}
-
-  <EnquirySection
-    title="Tell us what"
-    accent="you need."
-    intro="Fill in what you know and send it to us on WhatsApp or by email. Or ask for a call back and we will ring you."
-    topic={topic}
-    formType={data.formType}
-    mood="corporate"
-    foldLabel={`Enquire about ${topicShort}`}
-    class="sec-compact"
+  <StepsBand
+    id="how-it-works"
+    title={events ? 'Planning process' : 'How it works'}
+    steps={data.howItWorks ?? serviceSteps[data.process]}
   />
 
-  <Section
-    tone="white"
-    mood="corporate"
-    spacing="tight"
-    aria-labelledby="more-title"
-    class="more-section"
-  >
-    <h2 id="more-title" class="t-h4 more-title">
-      More travel services
-    </h2>
-    <ul class="more-list">
-      {otherServices.map((item) => (
-        <li>
-          <a href={serviceHref(item)}>{serviceLabel(item)}</a>
-        </li>
-      ))}
-    </ul>
-  </Section>
+  {desks.length > 0 && (
+    <Section tone="ink" aria-labelledby="visa-desk-title">
+      <Title id="visa-desk-title" class="t-h2" text="Visa desk" />
+      <ContactDesks desks={desks} class="visa-desk" />
+    </Section>
+  )}
+
+  <FaqSplit faqs={faqs} />
+
+  <OtherLinks id="other-services" title="Other services" links={others} />
+
+  {events ? (
+    <ProposalSection text="Approximate dates and a group size are enough for us to begin planning." />
+  ) : (
+    <EnquirySection
+      title="Make an enquiry"
+      intro="Share your dates and requirements, or ask us to call you back. We will reply with the available options and the next steps."
+      topic={topic}
+      formType={data.formType}
+      foldLabel="Make an enquiry"
+    />
+  )}
 </PageLayout>
 
 <style>
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-
-  .handle-grid {
+  .handle {
     display: grid;
-    gap: var(--space-8);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--space-8) var(--space-16);
   }
 
-  .handle-grid > div {
-    display: grid;
-    gap: var(--space-4);
-    justify-items: start;
-    align-content: start;
+  .handle :global(.handle-list) {
+    font-size: 1.125rem;
   }
 
-  .handle-grid :global(.handle-list) {
-    font-size: var(--text-lg);
+  /* Follows another near-black section, so one gap is enough. */
+  :global(.section.handle-after) {
+    padding-top: 0;
   }
 
-  @media (min-width: 1024px) {
-    .handle-grid {
-      grid-template-columns: 5fr 7fr;
-      gap: var(--space-16);
-    }
+  .note {
+    max-width: 58ch;
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    text-wrap: pretty;
   }
 
-  .who {
-    display: grid;
-    gap: var(--space-4);
-    margin-top: var(--space-12);
-    padding-top: var(--space-8);
-    border-top: 2px solid var(--ink);
-  }
-
-  .who-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .who-list li {
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-pill);
-    background: var(--white);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
-    font-weight: var(--weight-medium);
-  }
-
-  .desk-section-title {
-    margin-bottom: var(--space-4);
-  }
-
-  .more-title {
-    margin-bottom: var(--space-4);
-  }
-
-  .more-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
-  }
-
-  .more-list a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-pill);
+  .note strong {
     color: var(--text);
+  }
+
+  .offerings {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-8);
+    margin-top: var(--space-10);
+  }
+
+  .offerings div {
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .offerings dt {
+    font-size: 1.25rem;
     font-weight: var(--weight-bold);
-    text-decoration: none;
-    box-shadow: inset 0 0 0 1.5px var(--text);
+    line-height: 1.35;
   }
 
-  .more-list a:hover {
-    background: var(--text);
-    color: var(--bg);
+  .offerings dd {
+    margin: 0.35rem 0 0;
+    color: var(--text-muted);
+    text-wrap: pretty;
   }
 
-  @media (max-width: 767.98px) {
-    /* The bottom bar already has WhatsApp and Call, and the form has its own button below. */
-    .hero-actions,
-    .hero-link {
-      display: none;
+  @media (max-width: 63.9375em) {
+    .handle {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .handle-grid {
+    .offerings {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 47.9375em) {
+    .handle {
+      gap: var(--space-6);
+    }
+
+    .handle :global(.handle-list) {
+      font-size: 1.0625rem;
+    }
+
+    .offerings {
+      grid-template-columns: 1fr;
       gap: var(--space-5);
-    }
-
-    .handle-grid :global(.handle-list) {
-      gap: var(--space-3);
-      font-size: 1rem;
-    }
-
-    .who {
-      gap: var(--space-3);
-      margin-top: var(--space-8);
-      padding-top: var(--space-5);
-    }
-
-    :global(.more-section) {
-      padding-block: var(--space-8);
-    }
-
-    .more-list {
-      flex-wrap: nowrap;
-      gap: var(--space-2);
-      margin-inline: calc(var(--gutter) * -1);
-      padding: var(--space-1) var(--gutter);
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x proximity;
-      scroll-padding-inline: var(--gutter);
-      scrollbar-width: none;
-    }
-
-    .more-list::-webkit-scrollbar {
-      display: none;
-    }
-
-    .more-list li {
-      flex: none;
-      scroll-snap-align: start;
-    }
-
-    .more-list a {
-      white-space: nowrap;
+      margin-top: var(--space-6);
     }
   }
 </style>

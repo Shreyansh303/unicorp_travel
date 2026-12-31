@@ -1,12 +1,12 @@
 ---
-import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/ui/Header.astro';
 import Footer from '../components/ui/Footer.astro';
 import Section from '../components/ui/Section.astro';
 import Button from '../components/ui/Button.astro';
 import Link from '../components/ui/Link.astro';
-import ServiceCard from '../components/ui/ServiceCard.astro';
+import PhotoTiles from '../components/ui/PhotoTiles.astro';
+import Title from '../components/ui/Title.astro';
 import PackageCard from '../components/ui/PackageCard.astro';
 import Input from '../components/ui/form/Input.astro';
 import Select from '../components/ui/form/Select.astro';
@@ -22,10 +22,8 @@ import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
 import FactsBlock from '../components/ui/FactsBlock.astro';
 import FloatingContact from '../components/ui/FloatingContact.astro';
 import Icon from '../components/ui/Icon.astro';
-import RouteLine from '../components/motion/RouteLine.astro';
 import Reveal from '../components/motion/Reveal.astro';
 import Stagger from '../components/motion/Stagger.astro';
-import Parallax from '../components/motion/Parallax.astro';
 import { footerLinks, legalLinks, mainNav } from '../lib/nav';
 import { getPackages, type PackageEntry } from '../lib/content';
 import { callHref } from '../lib/enquiry';
@@ -34,7 +32,9 @@ import { packageHref, routes } from '../lib/routes';
 import { shown, site } from '../config/site';
 import { contrast, formatRatio, readColourTokens, threshold, type Use } from '../lib/contrast';
 import tokensCss from '../styles/tokens.css?raw';
-import jaipur from '../assets/photos/rajasthan-2.jpg';
+import flights from '../assets/photos/service-air-ticketing.jpg';
+import hotels from '../assets/photos/service-hotel.jpg';
+import visas from '../assets/photos/service-visa.jpg';
 
 const tokens = readColourTokens(tokensCss);
 const hex = (name: string): string => {
@@ -46,7 +46,7 @@ const hex = (name: string): string => {
 const swatchGroups = [
   {
     title: 'Brand red',
-    note: 'Red is deliberate: primary buttons, the route line, markers and one key word in a headline. Not whole pages.',
+    note: 'Red is deliberate: primary buttons, markers and the dot that closes a heading. Not whole pages.',
     names: ['red-50', 'red-100', 'red-400', 'red-600', 'red-700', 'red-800'],
   },
   {
@@ -124,7 +124,7 @@ const pairings: { fg: string; bg: string; use: Use; where: string }[] = [
   { fg: 'stone-400', bg: 'paper', use: 'ui', where: 'Field, chip and stepper outlines' },
   { fg: 'stone-400', bg: 'ink', use: 'ui', where: 'Outlines on ink' },
   { fg: 'red-600', bg: 'paper', use: 'ui', where: 'Primary button edge against paper' },
-  { fg: 'red-600', bg: 'white', use: 'ui', where: 'Route line, markers, primary button edge' },
+  { fg: 'red-600', bg: 'white', use: 'ui', where: 'Markers, primary button edge' },
   { fg: 'red-600', bg: 'ink', use: 'ui', where: 'Primary button edge against ink' },
   { fg: 'white', bg: 'red-600', use: 'ui', where: 'White button and focus ring on red' },
   { fg: 'ink', bg: 'paper', use: 'ui', where: 'Focus ring on light surfaces' },
@@ -176,43 +176,20 @@ const durations = [
   ['--duration-base', '240ms', 'Hover lifts, chevrons, accordions'],
   ['--duration-slow', '480ms', 'Dialogs, toasts, page fade-in'],
   ['--duration-reveal', '700ms', 'Reveal on scroll'],
-  ['--duration-route', '2800ms', 'Route line draw on load'],
 ];
 const easings = [
   ['--ease-out', 'cubic-bezier(0.22, 1, 0.36, 1)', 'Things arriving'],
   ['--ease-in-out', 'cubic-bezier(0.65, 0, 0.35, 1)', 'Things moving across'],
   ['--ease-bounce', 'cubic-bezier(0.34, 1.56, 0.64, 1)', 'Playful lifts on buttons and cards'],
-  ['--ease-route', 'cubic-bezier(0.45, 0, 0.2, 1)', 'The route line'],
 ];
 const others = [
   ['--stagger', '80ms', 'Delay between staggered items'],
   ['--reveal-distance', '1.5rem', 'How far revealed content rises'],
   ['--lift', '-3px', 'Hover lift'],
   ['--tilt', '-1deg', 'Primary button tilt on hover'],
-  ['--parallax-shift', '8%', 'Parallax drift each way'],
 ];
 
 const nav = [...mainNav];
-
-/** Short descriptions for the three service groups in site.ts. */
-const groupCopy: Record<'corporate' | 'leisure' | 'related', string> = {
-  corporate:
-    'One desk for your company’s flights, hotels and visas, booked within your travel policy.',
-  leisure:
-    'Holidays in India and abroad, planned day by day around who is travelling and what they enjoy.',
-  related:
-    'The paperwork and bookings around a trip: visas, forex, insurance, hotels, rail, cruises and ground transport.',
-};
-const serviceGroups = site.services.map((group) => ({
-  id: group.id,
-  name: group.name,
-  copy: groupCopy[group.id],
-  items: group.items.filter((item) => item.status === 'verified' || item.status === 'confirm'),
-}));
-const groupsById = Object.fromEntries(serviceGroups.map((group) => [group.id, group]));
-const leisure = groupsById['leisure'];
-const corporate = groupsById['corporate'];
-const related = groupsById['related'];
 
 const allPackages = await getPackages('title');
 const toCard = (entry: PackageEntry | undefined) =>
@@ -256,7 +233,7 @@ const faq = [
 ];
 const toc = [
   ['colour', 'Colour'],
-  ['tones', 'Tones and moods'],
+  ['tones', 'Tones'],
   ['type', 'Typography'],
   ['space', 'Spacing, radii, shadows, layers'],
   ['motion', 'Motion'],
@@ -390,19 +367,19 @@ const facebook = shown(site.social.facebook);
       </div>
     </Section>
 
-    <!-- Tones and moods -->
+    <!-- Tones -->
     <Section tone="paper" aria-labelledby="tones">
       <div class="section-head">
         <h2 id="tones" class="t-h2">
-          Tones and moods
+          Tones
         </h2>
         <p>
-          A tone sets the background and every colour role inside it, so components adapt. Corporate
-          pages lean on white and ink; holiday pages use paper, red and photography.
+          A tone sets the background and every colour role inside it, so components adapt. Pages
+          lead with ink and burgundy; people, questions and forms sit on white or paper.
         </p>
       </div>
       <ul class="sg-tones">
-        {(['white', 'paper', 'sand', 'ink', 'red'] as const).map((tone) => (
+        {(['white', 'paper', 'sand', 'ink', 'burgundy', 'red'] as const).map((tone) => (
           <li class:list={['sg-tone', `tone-${tone}`]}>
             <p class="t-eyebrow">tone-{tone}</p>
             <p class="sg-tone-head">
@@ -418,30 +395,6 @@ const facebook = shown(site.social.facebook);
           </li>
         ))}
       </ul>
-      <div class="sg-moods">
-        <div class="sg-mood tone-white mood-corporate">
-          <p class="t-eyebrow">mood-corporate</p>
-          <p class="sg-tone-head">
-            One desk for every <span class="t-accent">business trip.</span>
-          </p>
-          <p class="t-muted">
-            Headings stay black and white. Red appears on buttons and the route line only.
-          </p>
-          <div class="sg-row">
-            <Button size="sm">Talk to the corporate desk</Button>
-          </div>
-        </div>
-        <div class="sg-mood tone-paper mood-holiday">
-          <p class="t-eyebrow">mood-holiday</p>
-          <p class="sg-tone-head">
-            Pack light. <span class="t-accent">We’ll plan</span> the rest.
-          </p>
-          <p class="t-muted">One red word in the headline and photos with soft corners.</p>
-          <div class="sg-row">
-            <Button size="sm">Plan my holiday</Button>
-          </div>
-        </div>
-      </div>
     </Section>
 
     <!-- Typography -->
@@ -525,9 +478,8 @@ const facebook = shown(site.social.facebook);
           Motion
         </h2>
         <p>
-          Only transform and opacity move, plus the SVG stroke of the route line. With reduced
-          motion turned on, the distance tokens drop to zero: things fade or simply appear, and
-          nothing drifts.
+          Only transform and opacity move. With reduced motion turned on, the distance tokens drop
+          to zero: things fade or simply appear.
         </p>
       </div>
       <div class="sg-grid-2">
@@ -571,35 +523,6 @@ const facebook = shown(site.social.facebook);
           <Button size="sm" variant="secondary" data-ease-play aria-pressed="false">
             Play the easing demo
           </Button>
-
-          <h3 class="t-h4 sg-sub">Route line</h3>
-          <p class="t-muted sg-note">
-            Draws on load (top), or as you scroll (bottom). Dotted means a route still to plan.
-          </p>
-          <div class="sg-route-demo tone-paper">
-            <RouteLine
-              d="M10 60 C80 0 140 110 210 60 S330 10 390 60"
-              viewBox="0 0 400 120"
-              halo
-              markers={[{ cx: 390, cy: 60 }]}
-            />
-            <RouteLine
-              d="M10 60 C80 0 140 110 210 60 S330 10 390 60"
-              viewBox="0 0 400 120"
-              draw="scroll"
-              strokeWidth={4}
-            />
-            <RouteLine
-              d="M10 60 C80 0 140 110 210 60 S330 10 390 60"
-              viewBox="0 0 400 120"
-              dotted
-              strokeWidth={4}
-              draw="none"
-            />
-          </div>
-          <Button size="sm" variant="secondary" data-route-replay>
-            Replay the draw
-          </Button>
         </div>
       </div>
 
@@ -621,19 +544,7 @@ const facebook = shown(site.social.facebook);
           </Stagger>
         </div>
         <div class="sg-block">
-          <h3 class="t-h4">Parallax image</h3>
-          <p class="t-muted sg-note">
-            Drifts by --parallax-shift as it scrolls past. Off under reduced motion.
-          </p>
-          <Parallax shape="arch" class="sg-parallax">
-            <Picture
-              src={jaipur}
-              alt="The pink sandstone facade of the Hawa Mahal in Jaipur"
-              formats={['avif', 'webp']}
-              widths={[400, 640, 960]}
-              sizes="(min-width: 1024px) 34vw, 90vw"
-            />
-          </Parallax>
+          <h3 class="t-h4">Page transitions</h3>
           <p class="t-muted sg-note">
             Page transitions use Astro view transitions: a short fade with a small rise, and an
             instant swap under reduced motion. Follow any header link to see it.
@@ -793,65 +704,36 @@ const facebook = shown(site.social.facebook);
         <h2 id="cards" class="t-h2">
           Cards
         </h2>
-        <p>Service cards in red, ink and white. Package cards with an arched photo.</p>
+        <p>Service tiles on ink or burgundy, and holiday cards.</p>
       </div>
-      <ul class="sg-cards">
-        {leisure && (
-          <li>
-            <ServiceCard
-              title={leisure.name}
-              text={leisure.copy}
-              items={leisure.items.map((i) => i.name)}
-              tone="red"
-              href={routes.services}
-            />
-          </li>
-        )}
-        {corporate && (
-          <li>
-            <ServiceCard
-              title={corporate.name}
-              text={corporate.copy}
-              items={corporate.items.map((i) => i.name)}
-              tone="ink"
-            />
-          </li>
-        )}
-        {related && (
-          <li>
-            <ServiceCard
-              title={related.name}
-              text={related.copy}
-              items={related.items.slice(0, 4).map((i) => i.name)}
-              tone="white"
-            />
-          </li>
-        )}
-      </ul>
-      <ul class="sg-states sg-card-states">
-        {leisure && (
-          <li>
-            <ServiceCard
-              title="Hover"
-              text="Lifts and gains a shadow; the arrow moves."
-              tone="red"
-              href={routes.services}
-              state="hover"
-            />
-          </li>
-        )}
-        {leisure && (
-          <li>
-            <ServiceCard
-              title="Focus"
-              text="A two-tone ring shows on any background."
-              tone="white"
-              href={routes.services}
-              state="focus"
-            />
-          </li>
-        )}
-      </ul>
+      <div class="sg-tone-demo tone-ink">
+        <Title as="h3" class="t-h3" text="Service tiles" />
+        <PhotoTiles
+          columns={3}
+          tiles={[
+            {
+              title: 'Flights',
+              text: 'With a link: the whole tile opens the page.',
+              href: `${routes.services}/air-ticketing`,
+              image: flights,
+              alt: 'Aircraft wing above soft clouds at sunrise',
+            },
+            {
+              title: 'Hotels',
+              text: 'With a link: the whole tile opens the page.',
+              href: `${routes.services}/hotels`,
+              image: hotels,
+              alt: 'A softly lit hotel room',
+            },
+            {
+              title: 'Without a link',
+              text: 'The same tile as plain text.',
+              image: visas,
+              alt: 'An open passport with visa stamps',
+            },
+          ]}
+        />
+      </div>
       <ul class="sg-pkgs">
         {kerala && (
           <li>
@@ -1099,9 +981,7 @@ const facebook = shown(site.social.facebook);
         <h2 id="progress" class="t-h2">
           Stepper
         </h2>
-        <p>
-          For “Plan my trip”. Finished steps are joined by the solid red route; the rest is dotted.
-        </p>
+        <p>For “Plan my trip”. Finished steps are filled in red.</p>
       </div>
       <div class="sg-stack sg-stack-lg">
         {[0, 2, 4].map((current) => (
@@ -1592,7 +1472,6 @@ const facebook = shown(site.social.facebook);
   }
 
   .sg-tone,
-  .sg-mood,
   .sg-tone-demo {
     display: grid;
     gap: var(--space-3);
@@ -1610,18 +1489,6 @@ const facebook = shown(site.social.facebook);
     font-weight: var(--weight-black);
     letter-spacing: var(--tracking-heading);
     line-height: 1;
-  }
-
-  .sg-moods {
-    display: grid;
-    gap: var(--space-4);
-    margin-top: var(--space-6);
-  }
-
-  @media (min-width: 768px) {
-    .sg-moods {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   /* Type */
@@ -1771,19 +1638,6 @@ const facebook = shown(site.social.facebook);
     }
   }
 
-  .sg-route-demo {
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-6);
-    border-radius: var(--radius-lg);
-    background: var(--bg);
-  }
-
-  .sg-route-demo :global(svg) {
-    width: 100%;
-    height: auto;
-  }
-
   .sg-motion-row {
     margin-top: var(--space-16);
   }
@@ -1806,11 +1660,6 @@ const facebook = shown(site.social.facebook);
     background: var(--ink);
     color: var(--white);
     font-weight: var(--weight-bold);
-  }
-
-  .sg-parallax {
-    aspect-ratio: 4 / 5;
-    max-width: 22rem;
   }
 
   /* Buttons */
@@ -1836,26 +1685,6 @@ const facebook = shown(site.social.facebook);
   }
 
   /* Cards */
-  .sg-cards {
-    display: grid;
-    gap: var(--space-4);
-    margin-bottom: var(--space-8);
-  }
-
-  @media (min-width: 1024px) {
-    .sg-cards {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .sg-card-states {
-    margin-bottom: var(--space-12);
-  }
-
-  .sg-card-states > li {
-    width: min(100%, 22rem);
-  }
-
   .sg-pkgs {
     display: grid;
     gap: var(--space-10) var(--space-8);
@@ -1933,19 +1762,6 @@ const facebook = shown(site.social.facebook);
       play.addEventListener('click', () => {
         const on = demo.classList.toggle('is-playing');
         play.setAttribute('aria-pressed', String(on));
-      });
-    }
-
-    const replay = document.querySelector<HTMLButtonElement>('[data-route-replay]');
-    if (replay && !replay.dataset['bound']) {
-      replay.dataset['bound'] = 'true';
-      replay.addEventListener('click', () => {
-        document.querySelectorAll<SVGElement>('.sg-route-demo .route-load').forEach((svg) => {
-          svg.classList.remove('route-load');
-          // Force a style recalculation so the animation restarts.
-          void svg.getBoundingClientRect();
-          svg.classList.add('route-load');
-        });
       });
     }
   });

@@ -132,8 +132,9 @@ test('titles, descriptions and WhatsApp messages are unique across all pages', a
       .getAttribute('href');
     const message = new URL(href ?? '').searchParams.get('text') ?? '';
     expect(message, path).toMatch(new RegExp(`^Hello ${site.displayName}, `));
-    // The corporate pages share one approved message.
-    if (proposalPages.includes(path)) expect(message, path).toContain('corporate travel proposal');
+    // The corporate pages share one approved message; Meetings and events asks about events.
+    if (proposalPages.includes(path) && path !== '/services/mice')
+      expect(message, path).toContain('corporate travel proposal');
     else note('WhatsApp message', messages, message, path);
   }
   expect(duplicates).toEqual([]);
@@ -144,9 +145,9 @@ test('an unknown path shows the 404 page', async ({ page }) => {
   const response = await page.goto('/no-such-page');
   expect(response?.status()).toBe(404);
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('h1')).toContainText('wrong turn');
+  await expect(page.locator('h1')).toHaveText(/Page not found/);
   const main = page.locator('main');
-  for (const href of ['/services', '/holidays', '/contact', '/plan-my-trip']) {
+  for (const href of ['/corporate-travel', '/services', '/holidays', '/contact', '/']) {
     await expect(main.locator(`a[href="${href}"]`).first()).toBeVisible();
   }
   await expect(page.locator('[data-enquiry]')).toBeVisible();

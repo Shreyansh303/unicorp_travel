@@ -6,4 +6,4 @@ order: 2
 demo: false
 ---
 
-Yes, we can plan group travel abroad, including flights, hotels and local transport. Visa needs and timelines depend on the destination. Our team will confirm this for your specific trip when you send an enquiry.
+Yes. We plan group travel abroad, including flights, hotels and local transport. Visa requirements and timelines depend on the destination, and we confirm them for your event.

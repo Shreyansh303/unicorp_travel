@@ -37,12 +37,7 @@
   left: calc(50% + 1.5rem);
   right: calc(-50% + 1.5rem);
   height: 0;
-  border-top: 3px dotted var(--stone-400);
-}
-
-.stepper .step-done:not(:last-child)::after {
-  border-top-style: solid;
-  border-top-color: var(--accent);
+  border-top: 1px solid var(--stone-300);
 }
 
 .stepper .step-marker {

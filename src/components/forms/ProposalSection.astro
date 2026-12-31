@@ -21,7 +21,7 @@ const { text = proposalCopy.intro } = Astro.props;
   <div class="wrap proposal-grid">
     <div>
       <Title id="proposal-title" class="t-h2" text="Request a proposal" />
-      <p class="lede">{text}</p>
+      <p class="section-lede">{text}</p>
     </div>
     <ProposalForm labelledBy="proposal-title" />
   </div>
@@ -41,13 +41,6 @@ const { text = proposalCopy.intro } = Astro.props;
     align-items: start;
   }
 
-  .lede {
-    max-width: 54ch;
-    margin-top: 1.1rem;
-    color: var(--text-muted);
-    font-size: 1.125rem;
-  }
-
   @media (min-width: 64em) and (max-width: 79.9375em) {
     .proposal-grid {
       column-gap: 3.5rem;
@@ -61,12 +54,6 @@ const { text = proposalCopy.intro } = Astro.props;
   @media (max-width: 63.9375em) {
     .proposal-grid {
       grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 47.9375em) {
-    .lede {
-      font-size: 1.0625rem;
     }
   }
 </style>

@@ -1,11 +1,11 @@
 /**
- * The hero photo crossfade on /holidays, /services and /plan-my-trip: one photo in the HTML, the
+ * The hero photo crossfade on /holidays, /services and the trip planner: one photo in the HTML, the
  * rest after load, no pause button, the pointer does not hold it, no movement under reduced
  * motion, and no duplicate timer after a client-side navigation. Home has a single photo.
  */
 import { expect, test, type Page } from '@playwright/test';
 
-const pages = ['/holidays', '/services', '/plan-my-trip'];
+const pages = ['/holidays', '/services', '/holidays/plan-my-trip'];
 
 /** Short timings so a few cycles fit in a test; the script reads the tokens on every tick. */
 async function speedUp(page: Page) {
@@ -95,7 +95,7 @@ for (const route of pages) {
       await speedUp(page);
       await page.goto(route, { waitUntil: 'load' });
       await firstChange(page);
-      await page.locator('.page-hero a, .page-hero button').first().focus();
+      await page.locator('.hero a, .hero button').first().focus();
       await page.waitForTimeout(600);
       expect(await countChanges(page, 2000)).toBe(0);
     });

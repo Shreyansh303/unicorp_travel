@@ -68,9 +68,24 @@ test('the points of contact call and email the right people', async ({ page }) =
 });
 
 for (const width of [320, 375, 768, 1024, 1366, 1920, 2560]) {
-  test(`corporate pages do not scroll sideways at ${width}px`, async ({ page }) => {
+  test(`no page type scrolls sideways at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/corporate-travel', '/request-a-proposal']) {
+    for (const path of [
+      '/',
+      '/corporate-travel',
+      '/request-a-proposal',
+      '/services',
+      '/services/car-coach',
+      '/services/mice',
+      '/about',
+      '/contact',
+      '/faqs',
+      '/holidays',
+      '/holidays/plan-my-trip',
+      '/holidays/europe-paris-switzerland-rome',
+      '/privacy',
+      '/no-such-page',
+    ]) {
       await page.goto(path);
       expect(
         await page.evaluate(
@@ -87,7 +102,7 @@ for (const [width, height] of [
   [390, 844],
   [1366, 768],
 ] as const) {
-  for (const path of ['/', '/corporate-travel']) {
+  for (const path of ['/', '/corporate-travel', '/services', '/services/mice', '/about']) {
     test(`the proposal button is on the first screen of ${path} at ${width}x${height}`, async ({
       page,
     }) => {

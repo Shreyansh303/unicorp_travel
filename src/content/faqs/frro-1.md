@@ -1,9 +1,9 @@
 ---
-question: 'Will the FRRO definitely approve my application?'
+question: 'Who needs to register with the FRRO?'
 services:
   - frro
 order: 1
 demo: false
 ---
 
-No. The FRRO and the authorities decide on every application. We help with the forms, documents and appointments so that your file is complete.
+It depends on the person's nationality, visa category and length of stay. Share these details, and we will advise on what applies and the next steps.

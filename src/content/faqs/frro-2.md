@@ -1,9 +1,9 @@
 ---
-question: 'Who needs to register with the FRRO?'
+question: 'Which documents are usually required?'
 services:
   - frro
 order: 2
 demo: false
 ---
 
-It depends on your nationality, the type of visa and how long you stay. Tell us your situation and we will explain what applies to you, and what to do next.
+Common documents are the passport, visa, photographs and proof of address in India. The list varies by case, and we send a checklist once we have your details.

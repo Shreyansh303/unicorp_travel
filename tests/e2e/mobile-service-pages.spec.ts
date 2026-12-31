@@ -1,6 +1,6 @@
 /**
- * Service pages on phones (below 768px): compact page header, folded
- * forms, accordions closed at the start, the same links as at 1366 and no sideways overflow.
+ * Service pages on phones (below 768px): the photo with the title and buttons in the first screen,
+ * folded forms, questions closed at the start, the same links as at 1366 and no sideways overflow.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -18,23 +18,16 @@ for (const route of routes) {
   test.describe(`phone ${route}`, () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test('compact header is 220 to 300px tall', async ({ page }) => {
+    test('the photo, title and buttons fill the first screen, clear of the bar', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 667 });
       await page.goto(route);
-      const box = await page.locator('.page-hero').boundingBox();
-      expect(box?.height ?? 0).toBeGreaterThanOrEqual(220);
-      expect(box?.height ?? 0).toBeLessThanOrEqual(300);
+      expect((await page.locator('.hero-photo').boundingBox())?.width ?? 0).toBe(375);
       await expect(page.locator('h1')).toHaveCount(1);
-    });
-
-    test('the header lede folds with Read more, full text stays in the DOM', async ({ page }) => {
-      await page.goto(route);
-      const toggle = page.locator('[data-readmore-toggle]');
-      await expect(toggle).toBeVisible();
-      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-      const folded = (await page.locator('.rm-text').boundingBox())?.height ?? 0;
-      await toggle.click();
-      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-      expect((await page.locator('.rm-text').boundingBox())?.height ?? 0).toBeGreaterThan(folded);
+      const button = await page.locator('.hero-actions .btn').first().boundingBox();
+      const bar = await page.locator('.floating-main .floating-icon').boundingBox();
+      expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
     });
 
     test('the enquiry form is folded, opens in place and focuses its first field', async ({
@@ -43,7 +36,7 @@ for (const route of routes) {
       await page.goto(route);
       const button = page.locator('[data-fold-button]').first();
       await expect(button).toBeVisible();
-      await expect(button).toContainText('Enquire about');
+      await expect(button).toContainText('Make an enquiry');
       await expect(button).toHaveAttribute('aria-expanded', 'false');
       const form = page.locator('#enquiry');
       await expect(form).toBeHidden();
@@ -63,23 +56,20 @@ for (const route of routes) {
       await expect(page.locator('#enquiry-name')).toHaveAttribute('aria-invalid', 'true');
     });
 
-    test('accordions are closed at the start and work from the keyboard, one at a time', async ({
+    test('questions are closed at the start and open from the keyboard, one at a time', async ({
       page,
     }) => {
       await page.goto(route);
-      const buttons = page.locator('[data-accordion-button]');
-      const count = await buttons.count();
-      expect(count).toBeGreaterThan(1);
-      for (let i = 0; i < count; i++) {
-        await expect(buttons.nth(i)).toHaveAttribute('aria-expanded', 'false');
-      }
-      await buttons.nth(0).focus();
+      const questions = page.locator('.faq-list details');
+      expect(await questions.count()).toBeGreaterThan(1);
+      await expect(page.locator('.faq-list details[open]')).toHaveCount(0);
+      await questions.nth(0).locator('summary').focus();
       await page.keyboard.press('Enter');
-      await expect(buttons.nth(0)).toHaveAttribute('aria-expanded', 'true');
-      await buttons.nth(1).focus();
+      await expect(questions.nth(0)).toHaveAttribute('open');
+      await questions.nth(1).locator('summary').focus();
       await page.keyboard.press('Space');
-      await expect(buttons.nth(1)).toHaveAttribute('aria-expanded', 'true');
-      await expect(buttons.nth(0)).toHaveAttribute('aria-expanded', 'false');
+      await expect(questions.nth(1)).toHaveAttribute('open');
+      await expect(questions.nth(0)).not.toHaveAttribute('open');
     });
 
     test('has the same links as at 1366', async ({ page }) => {

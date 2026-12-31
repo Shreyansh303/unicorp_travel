@@ -21,6 +21,9 @@ export const proposalMessage = greeting(
   'I would like to request a corporate travel proposal for my company.',
 );
 
+/** The holiday pages' message. */
+export const holidayMessage = greeting('I would like to enquire about a holiday.');
+
 export function whatsappFor(topic?: string): string {
   return whatsappHref(enquiryMessage(topic));
 }

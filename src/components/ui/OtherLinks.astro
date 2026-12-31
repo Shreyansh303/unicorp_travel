@@ -1,0 +1,98 @@
+---
+/** A near-black band of plain links to related pages, e.g. the other services. */
+import Icon from './Icon.astro';
+import Title from './Title.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  links: readonly { href: string; label: string; text?: string }[];
+}
+
+const { id, title, links } = Astro.props;
+---
+
+<section class="others tone-ink" aria-labelledby={`${id}-title`}>
+  <div class="wrap">
+    <Title id={`${id}-title`} class="t-h3" text={title} />
+    <ul>
+      {links.map((link) => (
+        <li>
+          <a href={link.href}>
+            <span>
+              {link.label}
+              {link.text && <span class="others-text">{link.text}</span>}
+            </span>
+            <Icon name="arrow-right" size={20} class="others-arrow" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .others {
+    padding-block: var(--space-section);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-10);
+    margin-top: var(--space-6);
+  }
+
+  li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 3.5rem;
+    padding-block: 0.8rem;
+    font-size: 1.125rem;
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+  }
+
+  a:hover > span {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .others-text {
+    display: block;
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: var(--weight-body);
+  }
+
+  a :global(.others-arrow) {
+    flex: none;
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 63.9375em) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 47.9375em) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: var(--space-3);
+    }
+
+    a {
+      font-size: 1.0625rem;
+    }
+  }
+</style>

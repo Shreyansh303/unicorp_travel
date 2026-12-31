@@ -1,7 +1,7 @@
 /**
- * /contact, /about and /faqs on phones (below 768px): the contact page's 64px rows and open form
- * with no bottom bar, the about page's folded story and compact sections, the FAQ topic chips and
- * one-at-a-time accordion. Links and structured data equal those at 1366; nothing overflows.
+ * /contact, /about and /faqs on phones (below 768px): the contact links and open form with no
+ * bottom bar, the about page's sections, and the FAQ topics with one answer open at a time. Links
+ * and structured data equal those at 1366; nothing overflows.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -33,32 +33,22 @@ async function noOverflowAt320(page: Page) {
 test.describe('phone /contact', () => {
   test.use({ viewport: phone });
 
-  test('contact methods are 64px rows with the right links', async ({ page }) => {
+  test('every number and the email are listed with working links', async ({ page }) => {
     await page.goto('/contact');
-    const rows = page.locator('.way-link');
-    const actual = await rows.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
-    const mobile = shown(site.phones.mobile);
-    if (mobile) {
-      expect(actual.some((value) => value.startsWith('https://wa.me/'))).toBe(true);
-    }
+    const links = page.locator('.way-link');
+    const actual = await links.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
     for (const entry of listedPhones().map((entry) => entry.phone)) {
       expect(actual).toContain(telHref(entry));
     }
     const email = shown(site.email);
     if (email) expect(actual.some((value) => value.startsWith(`mailto:${email}`))).toBe(true);
-    const count = await rows.count();
-    expect(count).toBeGreaterThanOrEqual(3);
-    for (let i = 0; i < count; i++) {
-      const row = rows.nth(i).locator('xpath=ancestor::*[self::li or self::div][1]');
-      const box = await row.boundingBox();
-      expect(Math.round(box?.height ?? 0)).toBeGreaterThanOrEqual(64);
-      expect(Math.round(box?.height ?? 0)).toBeLessThanOrEqual(70);
-      // The link covers the whole row.
-      const position = await rows
-        .nth(i)
-        .evaluate((el) => getComputedStyle(el, '::before').position);
-      expect(position).toBe('absolute');
+    // The two buttons on the photo call and open WhatsApp.
+    if (shown(site.phones.mobile)) {
+      await expect(page.locator('.hero-actions a[href^="tel:"]')).toBeVisible();
+      await expect(page.locator('.hero-actions a[href^="https://wa.me/"]')).toBeVisible();
     }
+    // Companies are sent to the proposal form first.
+    await expect(page.locator('.ways a[href="/request-a-proposal"]')).toBeVisible();
   });
 
   test('there is no bottom bar and no space reserved for it', async ({ page }) => {
@@ -105,36 +95,23 @@ test.describe('phone /contact', () => {
     expect(results.violations).toEqual([]);
   });
 
-  test('1366 keeps the floating control and the card layout', async ({ page }) => {
+  test('1366 keeps the floating contact buttons', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.goto('/contact');
     await expect(page.locator('.floating-fixed')).toBeVisible();
-    await expect(page.locator('.way-icon-row').first()).toBeHidden();
-    await expect(page.locator('.way .t-muted').first()).toBeVisible();
   });
 });
 
 test.describe('phone /about', () => {
   test.use({ viewport: phone });
 
-  test('the story folds with Read more and the bottom bar stays', async ({ page }) => {
+  test('the introduction, the team and the company details, with the bottom bar', async ({
+    page,
+  }) => {
     await page.goto('/about');
-    const toggle = page.locator('[data-readmore-toggle]').first();
-    await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    const text = (await page.locator('#page-lede').textContent())?.trim() ?? '';
-    expect(text.length).toBeGreaterThan(100);
-    const folded = (await page.locator('#page-lede').boundingBox())?.height ?? 0;
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    const open = (await page.locator('#page-lede').boundingBox())?.height ?? 0;
-    expect(open).toBeGreaterThan(folded);
+    await expect(page.locator('.hero-lede')).toBeVisible();
     await expect(page.locator('.floating-fixed')).toBeVisible();
-  });
-
-  test('how we work is a list and company details are rows', async ({ page }) => {
-    await page.goto('/about');
-    await expect(page.locator('.steps-list .step')).toHaveCount(4);
+    await expect(page.getByRole('heading', { level: 2, name: 'Our team' })).toBeVisible();
     const rows = page.locator('.facts-list > div');
     expect(await rows.count()).toBeGreaterThan(1);
     const lefts = await rows.evaluateAll((els) =>
@@ -163,23 +140,13 @@ test.describe('phone /about', () => {
 test.describe('phone /faqs', () => {
   test.use({ viewport: phone });
 
-  test('the topic index is three stacked lists that jump to the group', async ({ page }) => {
+  test('the topic index jumps to the group', async ({ page }) => {
     await page.goto('/faqs');
-    const kinds = page.locator('.topics .topic-kind');
-    await expect(kinds).toHaveCount(3);
-    await expect(page.locator('.topics h2')).toHaveText([
-      'Holidays',
-      'Business travel',
-      'Papers and money',
-    ]);
-    const links = page.locator('.topics a');
-    expect(await links.count()).toBe(12);
-    // No question counts beside the topics.
+    const links = page.getByRole('navigation', { name: 'FAQ topics' }).getByRole('link');
+    await expect(links).toHaveCount(12);
+    // Companies come first; no question counts beside the topics.
+    await expect(links.first()).toHaveText('Corporate travel');
     for (const text of await links.allTextContents()) expect(text).not.toMatch(/\d/);
-    const lefts = await kinds.evaluateAll((els) =>
-      els.map((el) => Math.round(el.getBoundingClientRect().left)),
-    );
-    expect(new Set(lefts).size).toBe(1);
     const last = links.last();
     const target = (await last.getAttribute('href')) ?? '';
     await last.scrollIntoViewIfNeeded();
@@ -191,27 +158,25 @@ test.describe('phone /faqs', () => {
 
   test('answers are in the DOM, all closed, and one opens at a time', async ({ page }) => {
     await page.goto('/faqs');
-    const buttons = page.locator('[data-accordion-button]');
-    const total = await buttons.count();
+    const questions = page.locator('.faq-list details');
+    const total = await questions.count();
     expect(total).toBeGreaterThan(20);
-    expect(await page.locator('[data-accordion-button][aria-expanded="true"]').count()).toBe(0);
-    expect(await page.locator('.acc-panel').count()).toBe(total);
-    const first = buttons.nth(0);
-    const second = buttons.nth(1);
-    const last = buttons.nth(total - 1);
-    await first.focus();
+    await expect(page.locator('.faq-list details[open]')).toHaveCount(0);
+    await expect(page.locator('.faq-list .faq-answer')).toHaveCount(total);
+    await questions.nth(0).locator('summary').focus();
     await page.keyboard.press('Enter');
-    await expect(first).toHaveAttribute('aria-expanded', 'true');
-    await second.focus();
+    await expect(questions.nth(0)).toHaveAttribute('open');
+    await questions.nth(1).locator('summary').focus();
     await page.keyboard.press('Space');
-    await expect(second).toHaveAttribute('aria-expanded', 'true');
-    await expect(first).toHaveAttribute('aria-expanded', 'false');
-    await last.scrollIntoViewIfNeeded();
-    await last.click();
-    await expect(last).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('[data-accordion-button][aria-expanded="true"]')).toHaveCount(1);
-    const box = await first.boundingBox();
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(60);
+    await expect(questions.nth(1)).toHaveAttribute('open');
+    await questions
+      .nth(total - 1)
+      .locator('summary')
+      .click();
+    await expect(questions.nth(total - 1)).toHaveAttribute('open');
+    await expect(page.locator('.faq-list details[open]')).toHaveCount(1);
+    const box = await questions.nth(0).locator('summary').boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   });
 
   test('structured data and links equal those at 1366', async ({ page }) => {
@@ -238,27 +203,18 @@ test.describe('phone /faqs', () => {
   });
 });
 
-test.describe('1366 info pages keep their shape', () => {
+test.describe('1366 /faqs', () => {
   test.use({ viewport: { width: 1366, height: 900 } });
 
-  test('topics sit in three columns and accordions allow several open', async ({ page }) => {
+  test('the groups follow the order of the topic index', async ({ page }) => {
     await page.goto('/faqs');
-    await expect(page.locator('[data-readmore-toggle]').first()).toBeHidden();
-    const tops = await page
-      .locator('.topics .topic-kind')
-      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
-    // The sections follow the index order.
     const order = await page
-      .locator('section.faq-group')
+      .locator('main section[id^="faq-"]')
       .evaluateAll((els) => els.map((el) => el.id));
     const links = await page
-      .locator('.topics a')
+      .getByRole('navigation', { name: 'FAQ topics' })
+      .getByRole('link')
       .evaluateAll((els) => els.map((el) => (el.getAttribute('href') ?? '').slice(1)));
     expect(order).toEqual(links);
-    const buttons = page.locator('[data-accordion-button]');
-    await buttons.nth(0).click();
-    await buttons.nth(1).click();
-    await expect(page.locator('[data-accordion-button][aria-expanded="true"]')).toHaveCount(2);
   });
 });

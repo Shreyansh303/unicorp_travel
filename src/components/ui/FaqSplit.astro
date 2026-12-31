@@ -1,9 +1,6 @@
 ---
-/**
- * Questions and answers beside their heading. Each is a <details>, so they work without
- * JavaScript; they share a name, so one is open at a time.
- */
-import Icon from './Icon.astro';
+/** Questions and answers beside their heading, with a link to all of them. */
+import FaqList from './FaqList.astro';
 import Title from './Title.astro';
 import type { FaqEntry } from '../../lib/content';
 import { routes } from '../../lib/routes';
@@ -25,17 +22,7 @@ const { title = 'Frequently asked questions', faqs } = Astro.props;
           <a href={routes.faqs}>View all questions</a>
         </p>
       </div>
-      <div class="faq-list">
-        {faqs.map((faq) => (
-          <details name="faq">
-            <summary>
-              <h3>{faq.data.question}</h3>
-              <Icon name="plus" size={22} class="faq-icon" />
-            </summary>
-            <div class="faq-answer" set:html={faq.rendered?.html ?? ''} />
-          </details>
-        ))}
-      </div>
+      <FaqList faqs={faqs} />
     </div>
   </section>
 )}
@@ -66,53 +53,6 @@ const { title = 'Frequently asked questions', faqs } = Astro.props;
     text-underline-offset: 0.2em;
   }
 
-  details {
-    border-bottom: 1px solid var(--border);
-  }
-
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    min-height: 3.5rem;
-    padding-block: 1.15rem;
-    list-style: none;
-    cursor: pointer;
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  summary:hover h3 {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
-  }
-
-  h3 {
-    font-size: 1.0938rem;
-    font-weight: var(--weight-medium);
-    letter-spacing: 0;
-    line-height: 1.35;
-  }
-
-  summary :global(.faq-icon) {
-    color: var(--red-600);
-    transition: transform var(--duration-base) var(--ease-out);
-  }
-
-  details[open] summary :global(.faq-icon) {
-    transform: rotate(45deg);
-  }
-
-  .faq-answer {
-    max-width: 62ch;
-    padding: 0 2.5rem 1.35rem 0;
-    color: var(--text-muted);
-  }
-
   @media (min-width: 64em) and (max-width: 79.9375em) {
     .faq-grid {
       column-gap: 3.5rem;
@@ -126,18 +66,6 @@ const { title = 'Frequently asked questions', faqs } = Astro.props;
   @media (max-width: 63.9375em) {
     .faq-grid {
       grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 47.9375em) {
-    .faq-answer {
-      padding-right: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    summary :global(.faq-icon) {
-      transition: none;
     }
   }
 </style>

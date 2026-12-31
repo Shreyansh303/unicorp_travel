@@ -1,5 +1,5 @@
 /**
- * /plan-my-trip, /privacy, /terms and /404 on phones (below 768px): the step counter and progress
+ * /holidays/plan-my-trip, /privacy, /terms and /404 on phones (below 768px): the step counter and progress
  * bar with the sticky Next/Back bar, tap cards and 56px fields; the legal pages' "Jump to" chips
  * with the text unchanged; the compact 404 list. Links and text equal those at 1366; nothing
  * overflows at 320; no bottom bar on any of them.
@@ -25,7 +25,7 @@ async function noOverflowAt320(page: Page) {
 }
 
 async function openPlanner(page: Page) {
-  await page.goto('/plan-my-trip');
+  await page.goto('/holidays/plan-my-trip');
   await page.locator('#planner').scrollIntoViewIfNeeded();
   await page.locator('[data-planner][data-ready]').waitFor({ state: 'attached' });
 }
@@ -34,7 +34,7 @@ const submit = (page: Page) => page.locator('.plan-form button[type="submit"]');
 const bodyPaddingBottom = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).paddingBottom);
 
-test.describe('phone /plan-my-trip', () => {
+test.describe('phone /holidays/plan-my-trip', () => {
   test.use({ viewport: phone });
 
   test('step counter, progress bar and a sticky Next bar; no WhatsApp/Call bar', async ({
@@ -48,8 +48,14 @@ test.describe('phone /plan-my-trip', () => {
     await expect(page.locator('.plan-stepper')).toBeHidden();
     await expect(page.locator('.floating-fixed')).toBeHidden();
     expect(await bodyPaddingBottom(page)).toBe('0px');
+    // "Start" on the photo brings the planner to the top and its buttons to the screen's edge.
+    await page.getByRole('link', { name: 'Start', exact: true }).click();
+    const buttonsBottom = async () => {
+      const rect = await page.locator('.plan-buttons').boundingBox();
+      return Math.round((rect?.y ?? 0) + (rect?.height ?? 0));
+    };
+    await expect.poll(buttonsBottom).toBe(phone.height);
     const box = await page.locator('.plan-buttons').boundingBox();
-    expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(phone.height);
     expect(Math.round(box?.x ?? 1)).toBe(0);
     expect(Math.round(box?.width ?? 0)).toBe(phone.width);
     await expect(submit(page)).toHaveCSS('background-color', 'rgb(237, 0, 0)');
@@ -197,7 +203,7 @@ for (const path of ['/privacy', '/terms', '/refund-policy', '/payment-security']
       expect(style).toEqual(['16px', '25.6px']);
       await expect(page.locator('.floating-fixed')).toBeHidden();
       expect(await bodyPaddingBottom(page)).toBe('0px');
-      await expect(page.locator('.legal-updated')).toBeVisible();
+      await expect(page.locator('.hero-after time')).toBeVisible();
       const text = await page.locator('.prose').evaluate((el) => el.textContent);
       await page.setViewportSize({ width: 1366, height: 900 });
       expect(await page.locator('.prose').evaluate((el) => el.textContent)).toBe(text);
@@ -221,7 +227,7 @@ test.describe('phone /404', () => {
     page,
   }) => {
     await page.goto('/404');
-    await expect(page.locator('.link-tile')).toHaveCount(6);
+    await expect(page.locator('.others a')).toHaveCount(5);
     await expect(page.locator('.floating-fixed')).toBeHidden();
     expect(await bodyPaddingBottom(page)).toBe('0px');
     const onPhone = await hrefs(page, 'main a, footer a');

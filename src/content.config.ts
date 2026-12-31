@@ -9,7 +9,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineCollection, reference } from 'astro:content';
+import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { z } from 'astro/zod';
@@ -206,6 +206,16 @@ function withChecks(loader: Loader, check: (entries: LoadedEntry[]) => void): Lo
 // Collections
 // ---------------------------------------------------------------------------
 
+const item = z.object({ title: z.string().min(3).max(40), text: z.string().min(20).max(260) });
+
+/** The photo at the top of a page. `focus`: the part a wide screen keeps (the lower part if left out). */
+const bannerPhoto = (image: SchemaContext['image']) =>
+  z.object({
+    src: image(),
+    alt: z.string().min(10),
+    focus: z.enum(['top', 'center', 'bottom']).optional(),
+  });
+
 const services = defineCollection({
   loader: withChecks(glob({ pattern: '*.yaml', base: './src/content/services' }), (entries) => {
     assertNoDemoContent('services', entries);
@@ -219,18 +229,23 @@ const services = defineCollection({
       title: z.string().min(3),
       /** Short label for cards and menus, when the full name is long. */
       shortTitle: z.string().min(3).max(40).optional(),
+      /** The page's H1. */
+      heading: z.string().min(10).max(80),
       category: z.enum(serviceCategories),
       order: z.number().int().positive(),
       /** One line, for cards. */
       summary: z.string().min(20).max(160),
       intro: z.string().min(80).max(600),
-      whatWeHandle: z.array(z.string().min(5)).min(3).max(8),
-      /** Enquiry-led process: you tell us, we propose, we arrange. No turnaround times. */
-      howItWorks: z
-        .array(z.object({ title: z.string().min(3).max(40), text: z.string().min(20).max(260) }))
-        .min(3)
-        .max(4),
-      whoItsFor: z.array(z.string().min(5)).min(1).max(5).optional(),
+      /** Kinds of work with a line each (the events page). */
+      offerings: z.array(item).min(2).max(6).optional(),
+      whatWeHandle: z.array(z.string().min(5)).min(3).max(8).optional(),
+      /** A condition the visitor should know before enquiring. */
+      note: z.string().min(20).max(260).optional(),
+      /** The steps when the service has its own; otherwise `process` picks a shared set. */
+      howItWorks: z.array(item).min(3).max(4).optional(),
+      /** Shared steps (src/lib/service-steps.ts): a booking, or an application to an authority. */
+      process: z.enum(['booking', 'application']).default('booking'),
+      vehiclesIntro: z.string().min(20).max(260).optional(),
       /** Company-owned vehicles shown on the service page (car and coach rentals). */
       vehicles: z
         .array(
@@ -249,7 +264,7 @@ const services = defineCollection({
         .max(4)
         .optional(),
       formType: z.enum(formTypes),
-      image: z.object({ src: image(), alt: z.string().min(10) }),
+      image: bannerPhoto(image),
       seo,
       demo: z.boolean(),
     }),
@@ -294,7 +309,7 @@ const packages = defineCollection({
           .min(2),
         inclusions: z.array(z.string().min(3)).min(3),
         exclusions: z.array(z.string().min(3)).min(3),
-        images: z.object({ hero: photo, gallery: z.array(photo).min(1).max(6) }),
+        images: z.object({ hero: bannerPhoto(image), gallery: z.array(photo).min(1).max(6) }),
         seo,
         featured: z.boolean(),
         demo: z.boolean(),

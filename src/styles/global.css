@@ -183,6 +183,21 @@
     }
   }
 
+  /* The introduction under a section title. */
+  .section-lede {
+    max-width: 54ch;
+    margin-top: 1.1rem;
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 47.9375em) {
+    .section-lede {
+      font-size: 1.0625rem;
+    }
+  }
+
   /* The dot that closes a heading (Title.astro). */
   .dot {
     display: inline-block;
@@ -277,35 +292,6 @@
     opacity var(--duration-reveal) var(--ease-out),
     transform var(--duration-reveal) var(--ease-out);
   transition-delay: calc(var(--reveal-index, 0) * var(--stagger) + var(--reveal-delay, 0ms));
-}
-
-/* ---------- Hero entrance ----------
- * Secondary pieces only (tag, lede, actions, photo chip). The H1 and the hero photo are the LCP
- * candidates and are never animated. Text pieces move but never fade, so they paint at once;
- * only small decoration (.hero-pop) fades in. Under reduced motion nothing runs.
- */
-@keyframes hero-rise {
-  from {
-    transform: translateY(var(--reveal-distance));
-  }
-}
-
-@keyframes hero-pop {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem) scale(0.9);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-enter {
-    animation: hero-rise var(--duration-reveal) var(--ease-out)
-      calc(var(--enter-index, 1) * var(--stagger)) both;
-  }
-
-  .hero-pop {
-    animation: hero-pop var(--duration-slow) var(--ease-bounce) var(--enter-delay, 0ms) both;
-  }
 }
 
 /* ---------- Page transitions (Astro view transitions) ---------- */

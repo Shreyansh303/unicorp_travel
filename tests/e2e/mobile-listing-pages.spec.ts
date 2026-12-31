@@ -1,7 +1,7 @@
 /**
- * /holidays and /services on phones (below 768px): a short crossfading photo with a cream sheet
- * and one primary action, the filter chips in one scrolling row, six holidays then "Show more",
- * services as compact rows, the folded callback form, the same links as at 1366 and no overflow.
+ * /holidays and /services on phones (below 768px): the crossfading photo with the title and buttons
+ * in the first screen, the filters in a sheet, six holidays then "Show more", the service photo
+ * tiles, the folded callback form, the same links as at 1366 and no overflow.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -21,13 +21,12 @@ for (const route of ['/holidays', '/services']) {
   test.describe(`phone ${route}`, () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test('photo, sheet and the primary action sit in the first screen', async ({ page }) => {
+    test('photo, title and the primary action sit in the first screen', async ({ page }) => {
       await page.goto(route);
       const photo = await page.locator('[data-hero-fade]').boundingBox();
       expect(photo?.width ?? 0).toBeGreaterThanOrEqual(389);
-      expect(Math.round(photo?.height ?? 0)).toBe(260);
-      const button = await page.locator('.ph-copy .btn').first().boundingBox();
-      expect(button?.width ?? 0).toBeGreaterThan(300);
+      expect(photo?.height ?? 0).toBeGreaterThan(400);
+      const button = await page.locator('.hero-actions .btn').first().boundingBox();
       expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThan(844);
       await expect(page.locator('h1')).toHaveCount(1);
     });
@@ -43,9 +42,9 @@ for (const route of ['/holidays', '/services']) {
         await page.setViewportSize(size);
         await page.goto(route);
         await page.waitForTimeout(1200);
-        const crumbs = await page.locator('.ph-copy .crumbs').boundingBox();
+        const crumbs = await page.locator('.hero-text .crumbs').boundingBox();
         const title = await page.locator('h1').boundingBox();
-        const button = await page.locator('.ph-copy .btn').first().boundingBox();
+        const button = await page.locator('.hero-actions .btn').first().boundingBox();
         expect((crumbs?.y ?? 0) + (crumbs?.height ?? 0)).toBeLessThanOrEqual(title?.y ?? 0);
         expect((crumbs?.y ?? 0) + (crumbs?.height ?? 0)).toBeLessThanOrEqual(button?.y ?? 0);
       });
@@ -54,8 +53,8 @@ for (const route of ['/holidays', '/services']) {
     test('the action stays above the bar on a 375x667 phone', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 667 });
       await page.goto(route);
-      const button = await page.locator('.ph-copy .btn').first().boundingBox();
-      const bar = await page.locator('.floating-fixed').boundingBox();
+      const button = await page.locator('.hero-actions .btn').first().boundingBox();
+      const bar = await page.locator('.floating-main .floating-icon').boundingBox();
       expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
     });
 
@@ -172,21 +171,26 @@ test.describe('phone /holidays list', () => {
   });
 });
 
-test.describe('phone /services rows', () => {
+test.describe('phone /services tiles', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('services are compact rows with the same links as at 1366', async ({ page }) => {
+  test('services are photo tiles, two in a row, with the same links as at 1366', async ({
+    page,
+  }) => {
     await page.goto('/services');
-    const rows = page.locator('.svc-tile');
-    expect(await rows.count()).toBeGreaterThanOrEqual(9);
-    const box = await rows.first().boundingBox();
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(64);
-    expect(box?.height ?? 999).toBeLessThan(120);
-    await expect(page.locator('.svc-photo').first()).toBeHidden();
-    const phone = await hrefs(page, '.svc-tile');
+    const tiles = page.locator('.tile');
+    // Nine business services and three for personal travel.
+    await expect(tiles).toHaveCount(12);
+    const [first, second] = await Promise.all([
+      tiles.nth(0).boundingBox(),
+      tiles.nth(1).boundingBox(),
+    ]);
+    expect(Math.round(first?.y ?? 0)).toBe(Math.round(second?.y ?? 1));
+    // Airport assistance has no page of its own, so its tile is not a link.
+    await expect(page.locator('.tile a')).toHaveCount(11);
+    const phone = await hrefs(page, '.tile a');
     await page.setViewportSize({ width: 1366, height: 900 });
-    expect(await hrefs(page, '.svc-tile')).toEqual(phone);
-    await expect(page.locator('.svc-photo').first()).toBeVisible();
+    expect(await hrefs(page, '.tile a')).toEqual(phone);
   });
 });
 

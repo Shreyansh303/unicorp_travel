@@ -21,6 +21,8 @@ export default defineConfig({
     '/pages/contact-3': '/contact',
     '/leisure-travel': '/holidays',
     '/travel-related-services': '/services',
+    // The trip planner moved under Holidays (2026-12-31).
+    '/plan-my-trip': '/holidays/plan-my-trip',
   },
   integrations: [
     react(),

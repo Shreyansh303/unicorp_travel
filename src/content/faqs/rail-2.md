@@ -1,9 +1,9 @@
 ---
-question: 'Do I need to reserve seats on international trains?'
+question: 'Are seat reservations required on international trains?'
 services:
   - rail
 order: 2
 demo: false
 ---
 
-On some trains yes, and on others it is optional. We check the rules for your route and book the reservations that are needed.
+Some trains require them and on others they are optional. We check the rules for your route and make the reservations needed.

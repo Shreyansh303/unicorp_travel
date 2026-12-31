@@ -26,16 +26,6 @@ export async function getServicesByCategory(category: ServiceCategory): Promise<
   return (await getServices()).filter((service) => service.data.category === category);
 }
 
-/** Services grouped by category, in the order corporate, leisure, related. */
-export async function getServicesGrouped(): Promise<Record<ServiceCategory, ServiceEntry[]>> {
-  const services = await getServices();
-  return {
-    corporate: services.filter((service) => service.data.category === 'corporate'),
-    leisure: services.filter((service) => service.data.category === 'leisure'),
-    related: services.filter((service) => service.data.category === 'related'),
-  };
-}
-
 /** FAQs that list this service, in order. A FAQ can appear under more than one service. */
 export async function getFaqsForService(slug: string): Promise<FaqEntry[]> {
   const faqs = await getCollection('faqs', (faq) =>
@@ -58,14 +48,14 @@ export interface FaqGroup {
   faqs: FaqEntry[];
 }
 
-/** All FAQs grouped by service (for the /faqs page). Services without FAQs are left out. */
+/** Every FAQ once, under its main service (for the /faqs page). Services without FAQs are left out. */
 export async function getFaqsGroupedByService(): Promise<FaqGroup[]> {
   const [services, faqs] = await Promise.all([getServices(), getCollection('faqs')]);
   return services
     .map((service) => ({
       service,
       faqs: faqs
-        .filter((faq) => faq.data.services.some((ref) => ref.id === service.id))
+        .filter((faq) => faq.data.services[0]?.id === service.id)
         .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)),
     }))
     .filter((group) => group.faqs.length > 0);
@@ -86,11 +76,6 @@ export async function getPackages(sort: PackageSort = 'order'): Promise<PackageE
     title: (a, b) => a.data.title.localeCompare(b.data.title),
   };
   return items.sort((a, b) => compare[sort](a, b) || a.data.title.localeCompare(b.data.title));
-}
-
-/** Packages marked featured, in list order. */
-export async function getFeaturedPackages(): Promise<PackageEntry[]> {
-  return (await getPackages('order')).filter((item) => item.data.featured);
 }
 
 /** One package by slug. */

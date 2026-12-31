@@ -1,9 +1,9 @@
 ---
-question: 'Do I need to book train tickets in advance?'
+question: 'Should train tickets be booked in advance?'
 services:
   - rail
 order: 1
 demo: false
 ---
 
-It depends on the route and the operator. For some trains, booking early helps you get the dates you want. Tell us your route and dates and we will say when to book.
+It depends on the route and the operator. Early booking helps secure your preferred dates on some trains. Share your route and dates, and we will advise on when to book.

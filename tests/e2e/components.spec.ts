@@ -33,8 +33,8 @@ async function tagFocusables(page: Page): Promise<number> {
 
 /**
  * Reads the focused element's tag id and checks the design system's focus indicator exactly:
- * a 3px solid outline in the --focus colour of its surface. Whole-card links draw the ring on
- * the card instead: a 3px ink outline with a white gap shadow, so it shows on any background.
+ * a 3px solid outline in the --focus colour of its surface. A link that covers a whole card or
+ * photo tile draws the ring around the card or tile instead.
  */
 async function focusedState(page: Page) {
   return page.evaluate(() => {
@@ -48,24 +48,19 @@ async function focusedState(page: Page) {
       probe.remove();
       return rgb;
     };
-    const card = el.closest<HTMLElement>('.svc-card, .pkg-card');
+    const card = el.closest<HTMLElement>('.pkg-card');
     const target = card ?? el;
-    const style = getComputedStyle(target);
-    const expectedColour = card
-      ? toRgb('var(--ink)')
-      : toRgb(getComputedStyle(el).getPropertyValue('--focus').trim());
+    const style = getComputedStyle(target, el.closest('.tile') ? '::after' : null);
+    const expectedColour = toRgb(getComputedStyle(target).getPropertyValue('--focus').trim());
     const outlineOk =
       style.outlineStyle === 'solid' &&
       style.outlineWidth === '3px' &&
       style.outlineColor === expectedColour;
-    const cardShadowOk = card
-      ? /rgb\(255, 255, 255\) 0px 0px 0px (7|9)px/.test(style.boxShadow)
-      : true;
     return {
       id: el.getAttribute('data-tab-id'),
       label: `${el.tagName.toLowerCase()} "${(el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 40)}" (outline ${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}, expected ${expectedColour})`,
       focusVisible: el.matches(':focus-visible'),
-      ring: outlineOk && cardShadowOk,
+      ring: outlineOk,
     };
   });
 }
@@ -200,7 +195,7 @@ test.describe('mobile', () => {
     '/request-a-proposal',
     '/contact',
     '/holidays',
-    '/plan-my-trip',
+    '/holidays/plan-my-trip',
   ]) {
     test(`keyboard focus is never hidden under the floating bar on ${path}`, async ({ page }) => {
       test.setTimeout(120_000);
@@ -221,7 +216,7 @@ test.describe('mobile', () => {
         };
       });
       // The contact page and the planner have no WhatsApp and Call bar on phones.
-      if (path === '/contact' || path === '/plan-my-trip') {
+      if (path === '/contact' || path === '/holidays/plan-my-trip') {
         await expect(page.locator('.floating-fixed')).toBeHidden();
         expect(scrollWidth).toBeLessThanOrEqual(375);
         return;
@@ -301,34 +296,22 @@ test.describe('reduced motion', () => {
             ),
           );
           if (changesTransform) moving.push(name);
-          if (name === 'route-draw') moving.push('route-draw');
         }
         const armed = document.querySelectorAll('.reveal-armed').length;
-        const parallax = Array.from(document.querySelectorAll('.parallax-inner')).map(
-          (el) => getComputedStyle(el).transform,
-        );
-        const routes = Array.from(document.querySelectorAll('.route-path')).map(
-          (el) => getComputedStyle(el).strokeDashoffset,
-        );
         const root = getComputedStyle(document.documentElement);
         return {
           moving,
           armed,
-          parallax,
-          routes,
           tokens: [
             root.getPropertyValue('--reveal-distance').trim(),
             root.getPropertyValue('--lift').trim(),
             root.getPropertyValue('--tilt').trim(),
-            root.getPropertyValue('--parallax-shift').trim(),
           ],
         };
       });
       expect(report.moving).toEqual([]);
       expect(report.armed).toBe(0);
-      expect(report.parallax.every((value) => value === 'none')).toBe(true);
-      expect(report.routes.every((value) => value === '0px' || value === '0')).toBe(true);
-      expect(report.tokens).toEqual(['0px', '0px', '0deg', '0%']);
+      expect(report.tokens).toEqual(['0px', '0px', '0deg']);
 
       // Hovering a primary button does not lift or tilt it.
       const button = page.locator('main .btn-primary').first();
@@ -360,9 +343,6 @@ test.describe('reduced motion', () => {
     }
 
     // Hovered cards, card photos and arrows stay put.
-    await page.locator('main .svc-card-link').first().hover();
-    expect(identity).toContain(await transformOf('main .svc-card-link'));
-    expect(identity).toContain(await transformOf('main .svc-card-link .svc-arrow'));
     await page.locator('main .pkg-card-link').first().hover();
     expect(identity).toContain(await transformOf('main .pkg-card-link img'));
     await page.locator('main .link-standalone').first().hover();

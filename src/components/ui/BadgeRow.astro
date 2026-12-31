@@ -11,11 +11,10 @@ import { getImage } from 'astro:assets';
 import { site } from '../../config/site';
 
 interface Props {
-  title?: string;
   class?: string;
 }
 
-const { title = 'Memberships and registrations', class: className } = Astro.props;
+const { class: className } = Astro.props;
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/badges/*.{png,jpg}', {
   eager: true,
@@ -46,7 +45,6 @@ const badges = (
 
 {badges.length > 0 && (
   <div class:list={['badges', className]} data-badge-row>
-    <h2 class="badges-title">{title}</h2>
     <ul class="badges-list">
       {badges.map((badge) => (
         <li class="badge-chip">
@@ -68,21 +66,13 @@ const badges = (
 <style>
   .badges {
     --badge-h: 3rem;
-    display: grid;
-    gap: var(--space-4);
+    margin-top: var(--space-8);
   }
 
   @media (min-width: 768px) {
     .badges {
       --badge-h: 3.5rem;
     }
-  }
-
-  .badges-title {
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    font-weight: var(--weight-black);
-    color: var(--text);
   }
 
   .badges-list {
@@ -110,6 +100,4 @@ const badges = (
     width: auto;
     max-width: 100%;
   }
-
-  /* Footer: compact, on the dark background. */
 </style>

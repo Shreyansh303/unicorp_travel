@@ -1,29 +1,19 @@
 slug: 'car-coach'
 title: 'Car and coach rentals'
+shortTitle: 'Cars and coaches'
+# The page's H1.
+heading: 'Chauffeur-driven cars and coaches'
 category: 'related'
-order: 10
-summary: 'Cars and coaches with drivers for airport transfers, outstation trips and group travel.'
-intro: 'We arrange cars and coaches with drivers for transfers, day trips and longer journeys. Tell us the route and the number of passengers, and we will suggest a vehicle that fits and confirm the terms with you. We hire cars anywhere in India, and abroad through Hertz and Avis. We also run two company-owned premium vehicles with drivers across North India: a Toyota Hycross and a Force Urbania.'
+order: 6
+summary: 'Airport transfers, chauffeur-driven cars, and coaches for employees and guests.'
+intro: 'Share the route, schedule and number of passengers. We recommend a vehicle, confirm the rate and terms, and send the driver’s details before the pickup.'
 whatWeHandle:
   - 'Airport and railway station transfers'
-  - 'Outstation trips by car, for individuals and families'
-  - 'Coaches for groups, weddings and events'
-  - 'Multi-day hire with a driver for a holiday or business tour'
-  - 'Vehicles for corporate guests and delegates'
+  - 'Cars for senior management, clients and visiting guests'
+  - 'Coaches for teams, conferences and events'
+  - 'Multi-day hire with a driver'
   - 'Car hire anywhere in India, and abroad through Hertz and Avis'
-howItWorks:
-  - title: 'Tell us the trip'
-    text: 'Share the pickup point, route, dates and how many passengers and bags.'
-  - title: 'We suggest a vehicle'
-    text: 'We recommend a car or coach that suits your group and send the rate and terms.'
-  - title: 'You confirm'
-    text: 'Check the details, tolls, taxes and driver arrangements, then confirm.'
-  - title: 'We arrange the pickup'
-    text: 'We assign the vehicle and send you the driver details before the journey.'
-whoItsFor:
-  - 'Families and groups who need a vehicle for a trip'
-  - 'Companies moving guests or staff'
-  - 'Wedding and event organisers with guests to transport'
+vehiclesIntro: 'We operate two premium chauffeur-driven vehicles across North India: a Toyota Hycross for up to 4 passengers and a Force Urbania for up to 12.'
 # Company-owned (user, 2026-11-05). Details and photos from the client's vehicle brochures.
 vehicles:
   - name: 'Toyota Hycross'
@@ -69,6 +59,6 @@ image:
   src: '../../assets/photos/service-car-coach.jpg'
   alt: 'A black executive sedan parked on a tree-lined street in the sun'
 seo:
-  title: 'Car and coach rentals'
-  description: 'Car and coach hire with drivers for transfers, outstation trips and groups. Send an enquiry.'
+  title: 'Chauffeur-driven cars and coaches'
+  description: 'Airport transfers, chauffeur-driven cars and coaches for employees, guests and events across India, and car hire abroad via Hertz and Avis.'
 demo: false

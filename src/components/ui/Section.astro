@@ -1,60 +1,23 @@
 ---
-/**
- * Page section. `tone` sets the background and every colour role inside it (see tokens.css).
- * `mood` picks the voice: corporate keeps headings black and white with square edges;
- * holiday uses red headline accents and a rounded top edge.
- */
+/** Page section. `tone` sets the background and every colour role inside it (see tokens.css). */
 import type { HTMLAttributes } from 'astro/types';
 
-export type Tone = 'white' | 'paper' | 'sand' | 'ink' | 'red';
-export type Mood = 'corporate' | 'holiday';
+export type Tone = 'white' | 'paper' | 'sand' | 'ink' | 'burgundy' | 'red';
 
 interface Props extends HTMLAttributes<'section'> {
   tone?: Tone;
-  mood?: Mood;
-  /** Rounded top corners (holiday default). */
-  rounded?: boolean;
   /** Vertical padding: `default` uses the fluid section space, `tight` halves it. */
-  spacing?: 'default' | 'tight' | 'none';
-  /** Wrap the content in the page container. */
-  contained?: boolean;
-  as?: 'section' | 'div' | 'aside' | 'footer' | 'header';
+  spacing?: 'default' | 'tight';
 }
 
-const {
-  tone,
-  mood = 'holiday',
-  rounded,
-  spacing = 'default',
-  contained = true,
-  as: Tag = 'section',
-  class: className,
-  ...rest
-} = Astro.props;
-
-const resolvedTone = tone ?? (mood === 'corporate' ? 'white' : 'paper');
-const isRounded = rounded ?? false;
+const { tone = 'paper', spacing = 'default', class: className, ...rest } = Astro.props;
 ---
 
-<Tag
-  class:list={[
-    'section',
-    `tone-${resolvedTone}`,
-    `mood-${mood}`,
-    `section-${spacing}`,
-    isRounded && 'section-rounded',
-    className,
-  ]}
-  {...rest}
->
-  {contained ? (
-    <div class="wrap">
-      <slot />
-    </div>
-  ) : (
+<section class:list={['section', `tone-${tone}`, `section-${spacing}`, className]} {...rest}>
+  <div class="wrap">
     <slot />
-  )}
-</Tag>
+  </div>
+</section>
 
 <style>
   .section {
@@ -69,27 +32,5 @@ const isRounded = rounded ?? false;
 
   .section-tight {
     padding-block: calc(var(--space-section) / 2);
-  }
-
-  /* Inner pages on phones: 48px above and below (add the class `sec-compact`). */
-  @media (max-width: 767.98px) {
-    .section-default.sec-compact {
-      padding-block: var(--space-12);
-    }
-  }
-
-  .section-rounded {
-    border-radius: var(--section-radius, var(--radius-xl) var(--radius-xl) 0 0);
-  }
-
-  /* Tuck the rounded top under the section above, so its colour (not the page background)
-     fills the corners. The transparent border adds back the height the margin takes away. */
-  .section-rounded:not(:first-child):not(.mood-corporate) {
-    margin-top: calc(-1 * var(--radius-xl));
-    border-top: var(--radius-xl) solid transparent;
-  }
-
-  .mood-corporate.section-rounded {
-    border-radius: 0;
   }
 </style>

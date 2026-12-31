@@ -56,6 +56,7 @@ images:
   hero:
     src: '../../assets/photos/singapore-1.jpg'
     alt: 'Aerial view of the Marina Bay waterfront in Singapore at dusk'
+    focus: 'center'
   gallery:
     - src: '../../assets/photos/singapore-2.jpg'
       alt: 'Supertree structures and a skywalk above the gardens in Singapore'

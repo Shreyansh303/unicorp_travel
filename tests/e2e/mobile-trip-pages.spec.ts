@@ -1,6 +1,6 @@
 /**
- * Trip pages on phones (below 768px): photo header with a cream sheet, stat strip and one
- * Enquire button, day-by-day and price accordions, a folded enquiry form opened from the header
+ * Trip pages on phones (below 768px): the photo with the trip facts and the Enquire button in the
+ * first screen, day-by-day and price accordions, a folded enquiry form opened from the header
  * button or the bottom bar, the same links as at 1366 and no sideways overflow.
  */
 import AxeBuilder from '@axe-core/playwright';
@@ -15,35 +15,38 @@ const hrefs = (page: Page) =>
       .sort(),
   );
 
+const enquire = (page: Page) => page.locator('.hero-actions [data-open-enquiry]');
+
 for (const route of routes) {
   test.describe(`phone ${route}`, () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test('photo, sheet, stat strip and Enquire button sit in the first screen', async ({
-      page,
-    }) => {
+    test('photo, facts and Enquire button sit in the first screen', async ({ page }) => {
       await page.goto(route);
-      const photo = await page.locator('.pk-arch').boundingBox();
+      const photo = await page.locator('.hero-photo').boundingBox();
       expect(photo?.width ?? 0).toBeGreaterThanOrEqual(389);
       expect(photo?.height ?? 0).toBeGreaterThanOrEqual(319);
-      const button = await page.locator('.pk-enquire').boundingBox();
-      expect(button?.width ?? 0).toBeGreaterThan(300);
-      expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThan(844);
-      await expect(page.locator('.pk-stats')).toBeVisible();
-      await expect(page.locator('.pk-stats')).toContainText('Duration');
-      await expect(page.locator('.pk-stats')).toContainText('Starting from');
-      await expect(page.locator('.pk-stats')).toContainText('₹');
+      const facts = page.locator('.trip-facts');
+      await expect(facts).toBeVisible();
+      for (const text of ['Duration', 'Starting from', '₹', 'Trip type']) {
+        await expect(facts).toContainText(text);
+      }
       await expect(page.locator('h1')).toHaveCount(1);
     });
 
-    test('the button stays above the bar on a 375x667 phone', async ({ page }) => {
-      await page.setViewportSize({ width: 375, height: 667 });
-      await page.goto(route);
-      const button = await page.locator('.pk-enquire').boundingBox();
-      // The round middle button rises above the bar itself.
-      const bar = await page.locator('.floating-main .floating-icon').boundingBox();
-      expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
-    });
+    for (const [width, height] of [
+      [375, 667],
+      [390, 844],
+    ] as const) {
+      test(`the button stays above the bar at ${width}x${height}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto(route);
+        const button = await enquire(page).boundingBox();
+        // The round middle button rises above the bar itself.
+        const bar = await page.locator('.floating-main .floating-icon').boundingBox();
+        expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+      });
+    }
 
     test('day 1 is open and the other days are closed', async ({ page }) => {
       await page.goto(route);
@@ -74,7 +77,7 @@ for (const route of routes) {
       const form = page.locator('#enquiry');
       await expect(form).toBeHidden();
       expect(await form.locator('input, select, textarea').count()).toBeGreaterThan(3);
-      await page.locator('.pk-enquire').click();
+      await enquire(page).click();
       await expect(form).toBeVisible();
       await expect(page.locator('#enquiry-name')).toBeFocused();
     });
@@ -82,18 +85,18 @@ for (const route of routes) {
     test('the bar says Enquire and opens the form too', async ({ page }) => {
       await page.goto(route);
       const bar = page.locator('.floating-fixed');
-      const enquire = bar.getByRole('button', { name: 'Enquire' });
-      await expect(enquire).toBeVisible();
+      const barButton = bar.getByRole('button', { name: 'Enquire' });
+      await expect(barButton).toBeVisible();
       await expect(bar.getByRole('link', { name: /Call/ })).toBeVisible();
       await expect(bar.getByRole('link', { name: /WhatsApp/ })).toBeVisible();
-      await enquire.click();
+      await barButton.click();
       await expect(page.locator('#enquiry')).toBeVisible();
       await expect(page.locator('#enquiry-name')).toBeFocused();
     });
 
     test('the trip name is prefilled in the form', async ({ page }) => {
       await page.goto(route);
-      await page.locator('.pk-enquire').click();
+      await enquire(page).click();
       const title = (await page.locator('h1').innerText()).trim();
       const prefilled = await page
         .locator('#enquiry input, #enquiry select')
@@ -122,8 +125,6 @@ for (const route of routes) {
     test('1366 keeps the desktop layout', async ({ page }) => {
       await page.setViewportSize({ width: 1366, height: 900 });
       await page.goto(route);
-      await expect(page.locator('.pk-enquire')).toBeHidden();
-      await expect(page.locator('.pk-stats')).toBeHidden();
       await expect(page.locator('.pk-phone').first()).toBeHidden();
       await expect(page.locator('.itin')).toBeVisible();
       await expect(page.locator('#enquiry')).toBeVisible();
@@ -145,7 +146,7 @@ for (const route of routes) {
       await page.waitForTimeout(800);
       const closed = await new AxeBuilder({ page }).withTags(tags).analyze();
       expect(closed.violations.map((v) => v.id)).toEqual([]);
-      await page.locator('.pk-enquire').click();
+      await enquire(page).click();
       await page.evaluate(() => window.scrollTo(0, 0));
       const open = await new AxeBuilder({ page }).withTags(tags).analyze();
       expect(open.violations.map((v) => v.id)).toEqual([]);

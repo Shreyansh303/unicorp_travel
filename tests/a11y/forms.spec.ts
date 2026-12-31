@@ -62,6 +62,8 @@ for (const width of [375, 1366]) {
           await form.locator('button[type="submit"]').click();
           await expect(page.locator(`#${id}-success`)).toBeVisible();
         }
+        // Back to the top, so no link happens to sit half under the sticky header.
+        await page.evaluate(() => window.scrollTo(0, 0));
         expect(await violations(page)).toEqual([]);
       });
     }
@@ -81,7 +83,7 @@ for (const width of [375, 1366]) {
 
     test('every planner step, the errors, the summary and the success screen', async ({ page }) => {
       test.setTimeout(120_000);
-      await page.goto('/plan-my-trip');
+      await page.goto('/holidays/plan-my-trip');
       await page.locator('#planner').scrollIntoViewIfNeeded();
       await page.locator('[data-planner][data-ready]').waitFor({ state: 'attached' });
       const next = page.locator('.plan-form button[type="submit"]');

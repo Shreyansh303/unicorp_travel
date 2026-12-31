@@ -1,0 +1,177 @@
+---
+/**
+ * Photo tiles for the services: a photo, a heading and a line of text. With `href` the whole tile
+ * is the link. Four or three across on desktops, two on tablets and phones; with three across, a
+ * last tile left alone on its row fills it.
+ */
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+import { photoSet } from '../../lib/photo';
+
+export interface PhotoTile {
+  title: string;
+  text: string;
+  href?: string;
+  image: ImageMetadata;
+  alt: string;
+  /** The side the crop keeps, as sharp takes it: 'left', 'right', 'top'. */
+  position?: string;
+}
+
+interface Props {
+  tiles: readonly PhotoTile[];
+  columns?: 3 | 4;
+}
+
+const { tiles, columns = 4 } = Astro.props;
+
+const items = await Promise.all(
+  tiles.map(async ({ image, position, ...tile }, index) => {
+    const wide = columns === 3 && tiles.length % 2 === 1 && index === tiles.length - 1;
+    const focus = position ? { position } : {};
+    return {
+      ...tile,
+      wide,
+      photo: await photoSet(image, [
+        {
+          media: '(max-width: 47.9375em)',
+          aspect: wide ? 2 : 1,
+          widths: wide ? [480, 640, 960, 1200] : [240, 360, 480, 640],
+          sizes: wide ? 'calc(100vw - 2.5rem)' : 'calc(50vw - 1.7rem)',
+          ...focus,
+        },
+        columns === 3
+          ? {
+              aspect: 4 / 3,
+              widths: [400, 600, 800, 1200],
+              sizes: '(min-width: 90em) 400px, (min-width: 64em) 28vw, calc(50vw - 5rem)',
+              ...focus,
+            }
+          : {
+              aspect: 5 / 6,
+              widths: [300, 450, 600, 900],
+              sizes: '(min-width: 90em) 296px, (min-width: 64em) 21vw, calc(50vw - 5rem)',
+              ...focus,
+            },
+      ]),
+    };
+  }),
+);
+---
+
+<ul class:list={['tiles', columns === 3 && 'tiles-3']}>
+  {items.map((tile) => (
+    <li class:list={['tile', tile.wide && 'tile-wide']}>
+      <Photo set={tile.photo} alt={tile.alt} />
+      <h3>{tile.href ? <a href={tile.href}>{tile.title}</a> : tile.title}</h3>
+      <p>{tile.text}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-10);
+  }
+
+  .tiles-3 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-10) var(--space-5);
+  }
+
+  /* The link in the heading covers its tile. */
+  .tile {
+    position: relative;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  .tile:hover h3 a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  h3 a:focus-visible {
+    outline: none;
+  }
+
+  h3 a:focus-visible::after {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  .tile :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 5 / 6;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+
+  .tiles-3 .tile :global(img) {
+    aspect-ratio: 4 / 3;
+  }
+
+  h3 {
+    margin-top: var(--space-4);
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+
+  p {
+    margin-top: 0.2rem;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 63.9375em) {
+    .tiles {
+      grid-template-columns: repeat(2, 1fr);
+      row-gap: var(--space-8);
+    }
+  }
+
+  @media (max-width: 47.9375em) {
+    .tiles {
+      gap: 1.5rem 0.85rem;
+      margin-top: 1.6rem;
+    }
+
+    .tiles .tile :global(img) {
+      aspect-ratio: 1;
+    }
+
+    .tiles .tile-wide {
+      grid-column: 1 / -1;
+    }
+
+    .tiles .tile-wide :global(img) {
+      aspect-ratio: 2;
+    }
+
+    h3 {
+      margin-top: 0.7rem;
+      font-size: 1.0938rem;
+    }
+
+    p {
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+  }
+</style>

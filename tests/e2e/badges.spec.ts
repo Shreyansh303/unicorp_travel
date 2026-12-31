@@ -10,10 +10,10 @@ const names = site.memberships.map((membership) => membership.name);
 test.describe('membership badges', () => {
   test('are on About with alt text, lazy-loaded and sized', async ({ page }) => {
     await page.goto('/about');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Accreditations and memberships' }),
+    ).toBeVisible();
     const row = page.locator('main [data-badge-row]');
-    await expect(row.getByRole('heading', { level: 2 })).toHaveText(
-      'Memberships and registrations',
-    );
     const images = row.locator('img');
     await expect(images).toHaveCount(names.length);
     expect(names.length).toBe(5);

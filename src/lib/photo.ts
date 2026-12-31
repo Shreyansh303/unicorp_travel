@@ -9,10 +9,6 @@
  *
  * The crop is centred unless a `position` is given, the same as the frames' default
  * object-position, so what shows in the frame does not change.
- *
- * A frame whose shape changes with the viewport (a full-bleed photo of fixed height on phones)
- * keeps the photo's own aspect: leave `aspect` out and describe the rendered width in `sizes`,
- * e.g. `max(100vw, 20rem * 1.5)` (see `coverWidth`).
  */
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -62,16 +58,6 @@ function capWidths(widths: number[], max: number): number[] {
   const sorted = [...new Set(widths)].sort((a, b) => a - b);
   const kept = sorted.filter((width) => width <= max);
   return kept.length < sorted.length ? [...kept, max] : kept;
-}
-
-/**
- * The CSS width at which a photo shows in a frame of the given width and height with
- * object-fit: cover, for a `sizes` value: the frame width, or wider when the frame is relatively
- * taller than the photo.
- */
-export function coverWidth(src: ImageMetadata, frameWidth: string, frameHeight: string): string {
-  const ratio = Math.round((src.width / src.height) * 1000) / 1000;
-  return `max(${frameWidth}, ${frameHeight} * ${ratio})`;
 }
 
 export async function photoSet(src: ImageMetadata, crops: PhotoCrop[]): Promise<PhotoSet> {

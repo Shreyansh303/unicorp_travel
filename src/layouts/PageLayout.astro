@@ -3,8 +3,8 @@
  * Shell for every public page: SEO head (BaseLayout), skip link, header with the real
  * navigation, the page content, the closing enquiry band, footer and contact buttons. The WhatsApp
  * message in the enquiry band and the contact buttons is built from the page's `topic`, so each
- * page asks about itself (F-02). Corporate pages end with their own proposal form instead of the
- * band: they pass `enquiry={false}`.
+ * page asks about itself (F-02). A page that ends with its own form instead of the band passes
+ * `enquiry={false}`.
  */
 import BaseLayout, { type ShareImage } from './BaseLayout.astro';
 import Header from '../components/ui/Header.astro';
@@ -18,7 +18,6 @@ import { routes } from '../lib/routes';
 
 interface Enquiry {
   title?: string;
-  accent?: string;
   text?: string;
   next?: 'plan' | 'contact';
 }
@@ -33,7 +32,6 @@ interface Props {
   topic?: string;
   /** The full WhatsApp message, when "I would like to know more about <topic>" reads badly. */
   message?: string;
-  mood?: 'holiday' | 'corporate';
   /** The closing band's copy, or false when the page ends with its own enquiry form. */
   enquiry?: Enquiry | false;
   image?: ShareImage;
@@ -51,7 +49,6 @@ const {
   description,
   topic,
   message: customMessage,
-  mood = 'holiday',
   enquiry = {},
   image,
   ogType,
@@ -77,9 +74,7 @@ const message = customMessage ?? enquiryMessage(topic);
   <Header items={[...mainNav]} homeHref={routes.home} currentPath={currentPath} />
   <main id="main" tabindex="-1">
     <slot />
-    {enquiry && (
-      <EnquiryBand {...enquiry} mood={mood} message={message} {...(topic ? { topic } : {})} />
-    )}
+    {enquiry && <EnquiryBand {...enquiry} message={message} />}
   </main>
   <Footer homeHref={routes.home} links={[...footerLinks]} legalLinks={[...legalLinks]} />
   <FloatingContact message={message} enquire={enquireBar} phoneHidden={noPhoneBar} />

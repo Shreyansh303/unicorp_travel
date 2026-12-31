@@ -1,9 +1,9 @@
 ---
-question: 'Can the foreign exchange be delivered to me?'
+question: 'Is foreign exchange delivered?'
 services:
   - forex
 order: 2
 demo: false
 ---
 
-Yes. We assist with delivery of foreign exchange to your office or your home.
+Yes. We assist with delivery to your office or residence.

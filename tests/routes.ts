@@ -4,7 +4,7 @@
  * tests without editing a list. Mirrors src/lib/routes.ts: corporate and leisure have their own
  * routes; related services live under /services.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const srcDir = join(import.meta.dirname, '..', 'src');
@@ -68,7 +68,12 @@ function staticPages(): string[] {
   for (const name of readdirSync(pagesDir).sort()) {
     const path = join(pagesDir, name);
     if (statSync(path).isDirectory()) {
-      if (existsSync(join(path, 'index.astro'))) found.push(`/${name}`);
+      for (const file of readdirSync(path).sort()) {
+        if (!file.endsWith('.astro') || file.startsWith('[')) continue;
+        found.push(
+          file === 'index.astro' ? `/${name}` : `/${name}/${file.replace(/\.astro$/, '')}`,
+        );
+      }
     } else if (name.endsWith('.astro') && !name.startsWith('[') && !name.startsWith('_')) {
       const base = name.replace(/\.astro$/, '');
       if (internal.has(base)) continue;
@@ -109,13 +114,20 @@ export const packageFacts: PackageFacts[] = packages.map((entry) => ({
 }));
 
 /** Pages that end with the "Request a proposal" form for companies. */
-export const proposalPages = ['/', '/corporate-travel', '/request-a-proposal'];
+export const proposalPages = [
+  '/',
+  '/corporate-travel',
+  '/request-a-proposal',
+  '/services',
+  '/services/mice',
+  '/about',
+];
 
 /** Pages with an enquiry form, and the form type each uses. */
 export const enquiryFormPages: { path: string; formType: string }[] = [
   { path: '/contact', formType: 'general' },
   ...services
-    .filter((entry) => field(entry, 'category') === 'related')
+    .filter((entry) => field(entry, 'category') === 'related' && slugOf(entry) !== 'mice')
     .map((entry) => ({
       path: `/services/${slugOf(entry)}`,
       formType: field(entry, 'formType') ?? '',
@@ -123,5 +135,5 @@ export const enquiryFormPages: { path: string; formType: string }[] = [
   ...packageRoutes.map((path) => ({ path, formType: 'holiday' })),
 ];
 
-/** Pages with a callback form: every service and package page, and the contact page. */
+/** Pages with a callback form: the enquiry pages and the holiday list. */
 export const callbackPages = [...enquiryFormPages.map((page) => page.path), '/holidays'];

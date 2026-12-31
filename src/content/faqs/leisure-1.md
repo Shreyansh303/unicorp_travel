@@ -1,9 +1,9 @@
 ---
-question: 'Can I change a holiday package to suit my plans?'
+question: 'Can a holiday itinerary be changed?'
 services:
   - leisure
 order: 1
 demo: false
 ---
 
-Yes. Packages are a starting point. You can ask for different dates, a longer stay, another hotel category or an extra city, and we will rework the itinerary and the price for you.
+Yes. You can request different dates, a longer stay, another hotel category or an additional city. We will revise the itinerary and the price.

@@ -58,7 +58,7 @@ const cards = await Promise.all(
 
 <ul class="vehicles">
   {cards.map((vehicle) => (
-    <li class="vehicle" data-reveal>
+    <li class="vehicle on-light">
       <div class="vehicle-photos">
         <div class="vehicle-main">
           <Photo set={vehicle.main.set} alt={vehicle.main.alt} />
@@ -106,7 +106,7 @@ const cards = await Promise.all(
   .vehicles {
     display: grid;
     gap: var(--space-6);
-    margin: 0;
+    margin: var(--space-10) 0 0;
     padding: 0;
     list-style: none;
   }

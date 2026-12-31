@@ -4,7 +4,7 @@ An information website for a Noida travel agency. It leads every visitor to an e
 
 ## Stack
 
-Astro (static output) with React islands, Tailwind CSS v4 (`@tailwindcss/vite`), Motion, GSAP with ScrollTrigger, Lenis, Zod via `astro/zod`, Playwright with axe, Lighthouse CI. Hosted on Vercel through `@astrojs/vercel`. TypeScript runs in Astro's `strictest` preset. Versions are pinned exactly in `package.json`.
+Astro (static output) with React islands, Tailwind CSS v4 (`@tailwindcss/vite`), Motion, Zod via `astro/zod`, Playwright with axe, Lighthouse CI. Hosted on Vercel through `@astrojs/vercel`. TypeScript runs in Astro's `strictest` preset. Versions are pinned exactly in `package.json`.
 
 Astro 7 needs Node 22.22 or newer.
 
@@ -43,10 +43,11 @@ Section 5, content:
 Section 6, design and motion:
 
 - Tokens as CSS variables, including motion tokens. One typeface (Satoshi) for headings and text, self-hosted as the original file (its licence forbids subsetting), `font-display: swap`.
-- Animate only `transform` and `opacity` (plus SVG stroke for the route line). CLS under 0.1.
+- Every page opens with the full-screen photo of `PageBanner`, then dark sections with a few light ones, as on Home. No route line, pins or other decorative lines (user decision, 2026-12-31).
+- Animate only `transform` and `opacity`. CLS under 0.1.
 - The LCP element is visible in the HTML at once; animation never delays it.
-- Respect `prefers-reduced-motion` (no smooth scroll, no parallax).
-- No auto-advancing carousel, except the hero photo crossfade on /holidays, /services and /plan-my-trip, and the slow client logo row on Home and /corporate-travel, which has no buttons by user decision (see roadmap section 6). GSAP and ScrollTrigger load only where used, after first paint.
+- Respect `prefers-reduced-motion` (no smooth scroll). No parallax.
+- No auto-advancing carousel, except the hero photo crossfade on /holidays, /services and /holidays/plan-my-trip, and the slow client logo row on Home and /corporate-travel, which has no buttons by user decision (see roadmap section 6).
 - Mobile-first at 375 px, then 768, 1024, 1366 and 1920. On phones the offer and call to action come before decoration.
 
 Section 9, do not repeat the old site's mistakes:

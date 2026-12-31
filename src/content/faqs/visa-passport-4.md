@@ -1,9 +1,9 @@
 ---
-question: 'Can you help with a passport application?'
+question: 'Do you assist with passport applications?'
 services:
   - visa-passport
 order: 4
 demo: false
 ---
 
-Yes. We advise you on the documents needed to get a passport from the Regional Passport Office. The passport office decides on every application.
+Yes. We advise on the documents needed to obtain a passport from the Regional Passport Office. The passport office decides every application.

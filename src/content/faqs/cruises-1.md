@@ -1,9 +1,9 @@
 ---
-question: 'Are meals included in a cruise fare?'
+question: 'Are meals included in the cruise fare?'
 services:
   - cruises
 order: 1
 demo: false
 ---
 
-Most cruise fares include meals in the main dining areas, but drinks, specialty restaurants and excursions may cost extra. This differs by cruise line, so our team will confirm this for your specific trip when you send an enquiry.
+Most fares include meals in the main dining areas. Drinks, speciality restaurants and excursions may cost extra. This varies by cruise line, and we confirm the inclusions for your cruise.

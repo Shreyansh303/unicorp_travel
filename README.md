@@ -30,7 +30,6 @@ The full plan, with acceptance criteria for each milestone, is in [`docs/demo-ro
 | Interactive islands | React and `@astrojs/react` | 19.3.1, 7.1.0 | The "Plan my trip" planner is the one island (`client:visible`). Forms and filters are plain Astro markup with small scripts. |
 | Styling | Tailwind CSS and `@tailwindcss/vite` | 4.3.3 | Fast iteration, with design tokens as CSS variables. |
 | Component motion | Motion (`motion`) | 14.3.0 | Planner step transitions, through the small `motion/mini` animate function. |
-| Scroll storytelling | GSAP with ScrollTrigger | 3.15.0 | Scroll-linked sequences. Loaded lazily, only where needed. |
 | Smooth scroll | Lenis (`lenis`) | 1.3.27 | Not used: smooth scrolling hurts responsiveness and keyboard scrolling. Due for removal. |
 | Page transitions | Astro view transitions (`ClientRouter`) | Part of Astro | Cross-fade between pages; islands re-initialise on `astro:page-load`. |
 | Content | Astro content collections, validated with Zod | Part of Astro | Typed data files; a bad entry fails the build. Zod is imported from `astro/zod`. |
@@ -69,16 +68,16 @@ The dev server prints its local address (Astro's default is `http://localhost:43
 
 | Path | What it shows |
 |---|---|
-| `/` | Home: offer, services, featured sample holidays, corporate teaser |
-| `/holidays`, `/holidays/<slug>` | Sample holiday listing and one page per package |
-| `/corporate-travel` | Corporate travel offer, with FAQs |
-| `/services`, `/services/<slug>` | Travel-related services and one page per service, with FAQs |
-| `/plan-my-trip` | The five-step guided trip request, plus the direct routes |
+| `/` | Home, for companies: offer, clients, services, how we work, events, contacts, questions, proposal form |
+| `/holidays`, `/holidays/<slug>` | Sample holiday listing with filters, and one page per package |
+| `/holidays/plan-my-trip` | The five-step guided trip request (`/plan-my-trip` redirects here) |
+| `/corporate-travel`, `/request-a-proposal` | Corporate travel offer, and the proposal form on its own page |
+| `/services`, `/services/<slug>` | Services for business and personal travel, and one page per service, with FAQs |
 | `/about`, `/contact`, `/faqs` | Company, contact details with a map link, all FAQs |
 | `/privacy`, `/terms` | Legal drafts, pending legal review |
 | `/styleguide` | Every design token and component, in every state (internal, not linked) |
 
-Every page ends with an enquiry band (WhatsApp, call and a link to Plan my trip or Contact) and has the floating WhatsApp and call buttons with a page-specific message. Service, package, corporate and contact pages also carry an enquiry form and a call-back request, and `/holidays` has filters. Unknown paths show the 404 page.
+Every page opens with a full-screen photo (`PageBanner`), ends with an enquiry option (the proposal form on the corporate pages, an enquiry form, or a band with WhatsApp, call and the contact page) and has the floating WhatsApp and call buttons with a page-specific message. Service, package and contact pages carry an enquiry form and a call-back request, and `/holidays` has filters. Unknown paths show the 404 page.
 
 Stop the dev server before running the test suites. Playwright reuses a server that is already running on port 4321 when it is not in CI, so the tests would run against the dev server instead of the build.
 
@@ -108,18 +107,18 @@ All scripts are defined in `package.json`.
 
 - `smoke.spec.ts`: the home page has one `h1`, `lang="en-IN"`, and a robots meta tag that follows the `DEMO` flag.
 - `pages.spec.ts`: every route (the list is derived from the content collections in `tests/routes.ts`) returns 200 and has one `h1`, a title ending in the brand, a description, Open Graph tags, breadcrumbs on inner pages, an enquiry band with working WhatsApp and call links as the last thing in `main`, no "Sample content" text on any page, and footer address and phones equal to `site.ts` (F-15). Titles and descriptions are unique across all routes. An unknown path returns the 404 page. Canonical, `og:url` and `og:image` are checked when `SITE_URL` is set and must be absent when it is not.
-- `components.spec.ts`: a keyboard pass over the styleguide, with a visible focus ring on every interactive component. It also covers the navigation submenu (Enter, Space and Escape), the dialog (focus trap, Escape, focus returned to the trigger), accordions, filter chips and the mobile drawer. At 375 px it checks that the floating contact buttons never cover focus or content on `/`, a package page, `/styleguide`, a service page, `/corporate-travel`, `/contact`, `/holidays` and `/plan-my-trip`, and never cover a form control while errors show. Under reduced motion it checks that nothing moves on `/`, a package page and `/styleguide`, and that hover and press states do not move. It also checks that every header link is reachable on a phone without JavaScript.
+- `components.spec.ts`: a keyboard pass over the styleguide, with a visible focus ring on every interactive component. It also covers the navigation submenu (Enter, Space and Escape), the dialog (focus trap, Escape, focus returned to the trigger), accordions, filter chips and the mobile drawer. At 375 px it checks that the floating contact buttons never cover focus or content on `/`, a package page, `/styleguide`, a service page, `/corporate-travel`, `/contact`, `/holidays` and `/holidays/plan-my-trip`, and never cover a form control while errors show. Under reduced motion it checks that nothing moves on `/`, a package page and `/styleguide`, and that hover and press states do not move. It also checks that every header link is reachable on a phone without JavaScript.
 - `forms.spec.ts` (F-01, F-02, F-14): table-driven phone (valid and invalid Indian formats), email and GSTIN rules; on every form page, visible labels, an unticked opt-in and a purpose notice tied to the submit button; each service page uses its service's form type. Submitting empty shows each error (`aria-invalid`, `aria-describedby`) and focuses the summary; invalid phone and email are rejected in the browser and valid formats accepted; the corporate GSTIN is checked only when filled; dates may not be in the past. A keyboard-only run fills and submits the visa form and checks that the decoded wa.me and mailto links hold the answers and the page; the package form carries the package name and reference; no network request is made and nothing is stored on submit. The callback form is run by keyboard on a service page and a package page. FAQ accordions on pages with forms work by keyboard. Without JavaScript the forms are hidden and the direct routes remain.
 - `filters.spec.ts` (F-04): every chip narrows the list to the packages the content files say match; choices combine (any within a group, all across groups); the query string follows the filters; a shared link, a reload, and back and forward restore them without reloading the page; the live region counts the results; the empty state links to Plan my trip; chips work by keyboard; the phone toggle; without JavaScript every package is listed.
 - `planner.spec.ts` (F-13): a keyboard-only run through all five steps, the summary and the hand-off; every step blocks Next until valid and focuses the first problem; a refresh restores the step and the answers; Back keeps them; the summary links back to each step; session storage is cleared after sending.
 - `navigation.spec.ts`: after client-side navigation from the home page, focus is on the new page's `h1`, the route announcer reads the new title, the holiday filters narrow the list and write the query string, back restores the unfiltered list and then the home page, and the planner hydrates and moves to step 2.
-- `reduced-motion.spec.ts`: on every route and the 404 page, under `prefers-reduced-motion: reduce`, no animation or transition with a duration is running after load or after scrolling to the bottom, and nothing in `main` is left hidden or offset by a reveal, an undrawn route line or a parallax frame.
-- `hero-crossfade.spec.ts`: on `/holidays`, `/services` and `/plan-my-trip`, exactly one photo is in the HTML and the rest follow after load; there is no pause button; it keeps changing with the pointer over the hero; keyboard focus inside the hero holds it; there is no second timer after navigating away and back; under reduced motion it never starts.
+- `reduced-motion.spec.ts`: on every route and the 404 page, under `prefers-reduced-motion: reduce`, no animation or transition with a duration is running after load or after scrolling to the bottom, and nothing in `main` is left hidden or offset by a reveal.
+- `hero-crossfade.spec.ts`: on `/holidays`, `/services` and `/holidays/plan-my-trip`, exactly one photo is in the HTML and the rest follow after load; there is no pause button; it keeps changing with the pointer over the hero; keyboard focus inside the hero holds it; there is no second timer after navigating away and back; under reduced motion it never starts.
 
 **Accessibility tests** (`tests/a11y/`):
 
 - `home.spec.ts`: axe finds no violations on the home page.
-- `pages.spec.ts`: axe finds no violations on every route and the 404 page, at 375 px and 1366 px, and on `/faqs` with an accordion open.
+- `pages.spec.ts`: axe finds no violations on every route and the 404 page, at 375 px and 1366 px, and on `/faqs` with an answer open.
 - `styleguide.spec.ts`: axe finds no violations on `/styleguide` at 375 px and 1366 px, with the submenu and dialog open, and with the mobile drawer open on the home page.
 - `forms.spec.ts`: axe finds no violations, at 375 px and 1366 px, on a service page, a package page, `/corporate-travel` and `/contact` with both forms in the error state and on their success screens; on `/holidays` with filters applied and in the empty state; and on every planner step (with and without errors), the summary and the success screen.
 
@@ -134,7 +133,7 @@ All axe scans use the WCAG 2.0 A and AA, 2.1 A and AA, and 2.2 AA rule sets.
 | Cumulative Layout Shift | below 0.1 (set to 0.0999) |
 | Total Blocking Time | at most 200 ms |
 
-The config serves `dist/` and lists its URLs explicitly: home, `/holidays`, one package page, one service page, `/contact` and `/plan-my-trip`. Reports go to `.lighthouseci/`, which Git ignores.
+The config serves `dist/` and lists its URLs explicitly: home, `/corporate-travel`, `/request-a-proposal`, `/holidays`, one package page, one service page, `/contact` and `/holidays/plan-my-trip`. Reports go to `.lighthouseci/`, which Git ignores.
 
 Lighthouse needs a Chrome binary. The script uses `CHROME_PATH` if you set it. Otherwise it uses a Chrome installed on the machine. If there is none, it falls back to Playwright's Chromium, which `npx playwright install chromium` installs.
 
@@ -188,41 +187,38 @@ Link helpers in the same file:
 
 ## Design system
 
-**Palette.** Unicorp red `#ED0000` (`--red-600`, the accent), ink `#141110` (text and focus ring), white, and a warm paper background `#faf7f2`. Warm sand and stone neutrals and semantic success, warning, error and info tones complete the palette.
+**Palette.** Unicorp red `#ED0000` (`--red-600`, buttons and accents), near-black, burgundy, white and a warm ivory paper. A section takes its colours from its tone (`Section`'s `tone`: `ink`, `burgundy`, `paper`, `white`, `sand`, `red`); white cards inside a dark section use the class `on-light`.
 
-**Typography.** Bricolage Grotesque for display headings and Figtree for text. Both are self-hosted through `@fontsource-variable`, use the Latin subset, and load with `font-display: swap`.
+**Typography.** Satoshi for headings and text, self-hosted as the original file (its licence forbids subsetting) with `font-display: swap`.
 
-**Tokens.** `src/styles/tokens.css` holds every design value as a CSS variable: colour, a fluid type scale (`--text-xs` to `--text-display`), spacing, radii, shadows, minimum target size (`--tap`) and motion. The motion tokens are durations from `--duration-instant` (100 ms) to `--duration-route` (2800 ms), and the easings `--ease-out`, `--ease-in-out`, `--ease-bounce` and `--ease-route`. Global styles are in `src/styles/global.css`.
+**Tokens.** `src/styles/tokens.css` holds every design value as a CSS variable: colour, a fluid type scale (`--text-xs` to `--text-display`), spacing, radii, shadows, minimum target size (`--tap`) and motion. The motion tokens are durations from `--duration-instant` (100 ms) upwards, and the easings. Global styles are in `src/styles/global.css`.
 
 **Components** in `src/components/ui/`:
 
 - Navigation and layout: `Header`, `Footer`, `Breadcrumbs`, `FloatingContact`, `Section`, `Link`.
 - Actions and feedback: `Button`, `Dialog`, `Toast` (with `toast.ts`), `Stepper`, `Accordion`, `FilterChips`.
-- Content: `ServiceCard`, `PackageCard`, `FactsBlock`, `Icon`. Icons are inline line icons based on the Lucide set (ISC licence).
-- Page building blocks: `PageHero` (breadcrumbs, the H1, lede and optional photo), `EnquiryBand` (the closing enquiry option on every page, marked `data-enquiry`), `HowItWorks` (numbered steps), `TickList` (inclusions and what we handle) and `MapPanel` (an illustrated office panel with an "Open in Google Maps" link; no map loads on the page).
+- Content: `PhotoTiles`, `PackageCard`, `FaqList`, `FactsBlock`, `Icon`. Icons are inline line icons based on the Lucide set (ISC licence).
+- Page building blocks: `PageBanner` (the first screen of every page: photo, breadcrumbs, the H1, introduction and buttons), `PhotoSplit`, `StepsBand` (numbered steps), `FaqSplit`, `OtherLinks`, `EnquiryBand` (a closing enquiry option, marked `data-enquiry`), `TickList` and `MapPanel` (an illustrated office panel with an "Open in Google Maps" link; no map loads on the page).
 - Forms in `src/components/ui/form/`: `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `FieldMessage`. Each field has a visible label, a hint and an error message, wired with `aria-describedby`. Their look is in `field.css`; buttons, chips and the stepper also keep their look in plain CSS files (`button.css`, `chips.css`, `stepper.css`), so the React planner shares it.
 
 **Motion primitives** in `src/components/motion/`:
 
 - `Reveal` and `Stagger` fade and rise content as it scrolls into view, once. Only elements that start below the fold are armed, so nothing on the first screen is hidden. Any element with `data-reveal` works the same way; section headings use it.
-- `RouteLine` draws an SVG path by animating its stroke. It is the route-line motif: it draws on load in the home hero, and on scroll under the home page's trips, down a package's day-by-day itinerary and across the "How it works" steps (from 1024 px).
-- `Parallax` drifts an image against the scroll. It never runs on the LCP image.
 - `PageTransitions` uses Astro's view transitions for a short cross-fade with a small rise; the header and the floating contact bar hold still. After a client-side navigation focus moves to the new page's `h1` and Astro's route announcer reads the title. Scripts start on `astro:page-load`, so forms, filters and the planner work after navigation.
-- `gsap-fallback.ts` loads GSAP and ScrollTrigger lazily, after first paint. It does this only where the browser lacks CSS scroll-driven animation, the visitor has not asked for reduced motion, and the page has something to animate.
 
 **Where motion is used.**
 
-- Hero entrance (`.hero-enter`, `.hero-pop` in `global.css`): the lede, actions and price rise into place; the home tag and photo chip pop in. The `h1` and the hero photo are never animated, and text pieces move without fading.
-- Section headings, the enquiry band, "How it works" steps, card grids and itinerary days reveal as they scroll in.
+- The first screen does not animate, apart from the photo crossfade below.
+- The holiday cards reveal as they scroll in.
 - Hover and press: buttons lift and tilt, cards and tiles lift and press in (`--press-scale-card`), chips press, arrows nudge, package photos zoom. Colours and shadows change at once; only transforms animate.
 - Planner steps slide and fade, using the `--duration-base` and `--ease-out` tokens.
-- Hero photo crossfade (`HeroCrossfade.astro`, used through `PageHero`'s `photos` prop): four photos in the arch with the route line. Only the first is in the HTML (eager, high priority, the LCP image); the others are inserted by a small script after the page has loaded. It is a slow opacity fade (`--duration-photo-fade`, 1.2 s) with each photo held for `--duration-photo-hold` (3.8 s), so about 5 s per photo. There is no pause button (the client's choice; it falls short of WCAG 2.2.2). It pauses while the tab is hidden and while keyboard focus is inside the hero. Under reduced motion, or without JavaScript, the first photo stays. The timer is cleared before a client-side navigation, so it never doubles up.
+- Hero photo crossfade (`HeroCrossfade.astro`, used through `PageBanner`'s `photos` prop): four photos behind the text of the first screen. Only the first is in the HTML (eager, high priority, the LCP image); the others are inserted by a small script after the page has loaded. It is a slow opacity fade (`--duration-photo-fade`, 1.2 s) with each photo held for `--duration-photo-hold` (3.8 s), so about 5 s per photo. There is no pause button (the client's choice; it falls short of WCAG 2.2.2). It pauses while the tab is hidden and while keyboard focus is inside the hero. Under reduced motion, or without JavaScript, the first photo stays. The timer is cleared before a client-side navigation, so it never doubles up.
 **Motion rules.**
 
-- Animate only `transform` and `opacity`, plus the SVG stroke for the route line.
+- Animate only `transform` and `opacity`.
 - The LCP element is visible in the HTML from the start. Animation decorates it and never delays it.
-- Under `prefers-reduced-motion`, nothing moves: no smooth scroll, no parallax, no reveal, no hero entrance, route lines drawn at once and pages swapped without animation.
-- No auto-advancing carousels, with one exception: the hero photo crossfade on `/holidays`, `/services` and `/plan-my-trip` (see below). Any other carousel needs visible controls and a pause button.
+- Under `prefers-reduced-motion`, nothing moves: no smooth scroll, no reveal, and pages are swapped without animation.
+- No auto-advancing carousels, with one exception: the hero photo crossfade on `/holidays`, `/services` and `/holidays/plan-my-trip` (see above). Any other carousel needs visible controls and a pause button.
 
 **Accessibility baseline.**
 
@@ -272,7 +268,7 @@ unicorp_travel/
 │   ├── components/
 │   │   ├── forms/              Enquiry and callback forms, notice, success screen, controller
 │   │   ├── holidays/           Holiday filters (F-04)
-│   │   ├── motion/             Reveal, Stagger, RouteLine, Parallax, page transitions
+│   │   ├── motion/             Reveal, Stagger, page transitions
 │   │   ├── planner/            Plan my trip island (F-13)
 │   │   └── ui/                 UI components; form/ holds the form fields
 │   ├── config/

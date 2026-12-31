@@ -1,35 +1,25 @@
 slug: 'visa-passport'
 title: 'Visa and passport assistance'
-shortTitle: 'Visa and passport'
+shortTitle: 'Visas and passports'
+# The page's H1.
+heading: 'Visa and passport assistance'
 category: 'related'
-order: 4
-summary: 'Help with visa and passport paperwork, documents and appointments.'
-intro: 'Visa and passport applications involve forms, documents and appointment slots. We help you work out what is needed, check your papers and book appointments. The decision on every application rests with the embassy or the authority concerned. We are an independent agency, not part of any embassy, visa centre or the Passport Seva service.'
+order: 5
+summary: 'Document checklists, application review and appointments.'
+intro: 'We advise each traveller on the documents required, review the application, and book the appointment where the process allows it.'
 whatWeHandle:
-  - 'A document checklist for your destination and type of visa'
-  - 'Visa applications to consulates and embassies, with the documents they require'
-  - 'Checking forms and supporting papers before they are submitted'
-  - 'Booking appointments at visa centres, where the process allows it'
-  - 'Advice on the documents needed to get a passport from the Regional Passport Office'
-  - 'Keeping you updated on the application as the authority responds'
-howItWorks:
-  - title: 'Tell us your trip'
-    text: 'Share the destination, travel dates and the purpose of your visit, along with the passport details you have.'
-  - title: 'We list what is needed'
-    text: 'We send a checklist and tell you which documents to bring or scan, and what the process looks like for your case.'
-  - title: 'We prepare and check'
-    text: 'We go through your forms and papers with you and book the appointment where needed.'
-  - title: 'You submit, we follow up'
-    text: 'We guide you through submission and keep track of the application. Approval is decided by the authority, not by us.'
-whoItsFor:
-  - 'First-time international travellers'
-  - 'Families or groups applying together'
-  - 'Business travellers who need a visa for a work trip'
+  - 'Document checklist for the destination and visa category'
+  - 'Applications to consulates and embassies, with supporting documents'
+  - 'Review of forms and documents before submission'
+  - 'Advice on the documents needed to obtain a passport'
+  - 'Updates on the progress of the application'
+note: 'The embassy or authority decides every application and its processing time. We are an independent agency, not part of any embassy, visa centre or the Passport Seva service.'
+process: 'application'
 formType: 'visa'
 image:
   src: '../../assets/photos/service-visa.jpg'
   alt: 'An open passport with several visa and entry stamps'
 seo:
   title: 'Visa and passport assistance'
-  description: 'Help with visa and passport documents, forms and appointments. Decisions rest with the authorities. Send an enquiry.'
+  description: 'Visa and passport assistance for business and personal travel: document checklists, application review and appointments.'
 demo: false

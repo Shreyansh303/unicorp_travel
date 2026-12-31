@@ -25,7 +25,15 @@ interface Props {
   class?: string;
 }
 
-const { id, items, open = [], headingLevel = 3, phoneRows = false, singleGroup, class: className } = Astro.props;
+const {
+  id,
+  items,
+  open = [],
+  headingLevel = 3,
+  phoneRows = false,
+  singleGroup,
+  class: className,
+} = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 ---
 
