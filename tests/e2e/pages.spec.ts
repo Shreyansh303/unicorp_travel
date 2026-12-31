@@ -161,3 +161,12 @@ test('the routes cover every collection entry', () => {
     site.services.find((group) => group.id === 'related')?.items.length,
   );
 });
+
+for (const path of ['/about', '/privacy']) {
+  test(`${path}: the company details give an address once`, async ({ page }) => {
+    await page.goto(path);
+    const addresses = await page.locator('main .facts-list address').allInnerTexts();
+    expect(addresses.length).toBeGreaterThan(0);
+    expect(new Set(addresses).size).toBe(addresses.length);
+  });
+}

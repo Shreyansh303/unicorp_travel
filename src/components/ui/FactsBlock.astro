@@ -20,8 +20,10 @@ const facts = [
   { label: 'GSTIN', value: shown(site.gstin) },
 ].filter((fact): fact is { label: string; value: string } => fact.value !== null);
 
-const operating = shown(site.offices.operating);
 const registered = shown(site.offices.registered);
+const office = shown(site.offices.operating);
+// One address is listed once, under its legal name.
+const operating = office?.lines.join() === registered?.lines.join() ? null : office;
 const hasAny = facts.length > 0 || operating !== null || registered !== null;
 ---
 
