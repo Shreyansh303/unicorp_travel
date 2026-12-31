@@ -159,7 +159,7 @@ Services, as listed on the old site (rewrite all copy; P-04, P-07):
 - Second exception (user decision, 2026-10-30): the client logo row "Our clients" on Home and /corporate-travel, a single row of logos that scrolls slowly and continuously (CSS transform only, 70 s per loop). It has no buttons: the user removed the pause button on 2026-10-31, accepting that this falls short of WCAG 2.2.2, and the approved redesign has no Next button. It pauses while the pointer is over it. Under reduced motion it is a static wrapped grid. Clients without a usable logo are left out of the row (they stay in `site.ts`). Logos are lazy-loaded, below the fold, and never the LCP element; the duplicate set that makes the loop seamless is `aria-hidden`.
 - Interactions respond within 100 ms; INP under 200 ms.
 
-**Responsive:** design mobile-first at 375 px, then 768, 1024 (the old site broke at 1024 px: P-22), 1366 and 1920. On phones the offer and the call to action come before any decorative hero (P-21).
+**Responsive:** design mobile-first at 375 px, then 768, 1024 (the old site broke at 1024 px: P-22), 1366 and 1920. Also checked at 320 and 600, on phones held sideways (heading left, text and buttons right, a low contact row), and on 2560 and 3840 screens (`tests/e2e/responsive.spec.ts`). On phones the offer and the call to action come before any decorative hero (P-21).
 
 ---
 

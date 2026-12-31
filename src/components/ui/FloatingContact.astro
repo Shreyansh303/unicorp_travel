@@ -200,6 +200,33 @@ const chatUrl = site.chatbot.url;
     }
   }
 
+  /* Phones held sideways: one low row, icon beside its word. */
+  @media (min-width: 35em) and (max-width: 47.9375em) and (max-height: 30em) and (orientation: landscape) {
+    :global(body:has(.floating-fixed:not(.floating-phone-hidden))) {
+      --contact-bar: 3.25rem;
+      padding-bottom: calc(var(--contact-bar) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .floating {
+      padding-block: 0.2rem calc(0.2rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .floating-btn {
+      grid-auto-flow: column;
+      place-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.8rem;
+    }
+
+    .floating-main .floating-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      margin-top: 0;
+      box-shadow: none;
+    }
+  }
+
   /* Tablets and desktop: round buttons in the corner. */
   @media (min-width: 48em) {
     .floating {

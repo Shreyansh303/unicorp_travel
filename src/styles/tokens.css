@@ -159,6 +159,13 @@
   }
 }
 
+/* Phones held sideways: a lower header leaves more of the page in view. */
+@media (min-width: 35em) and (max-height: 30em) and (orientation: landscape) {
+  :root {
+    --header-height: 3.5rem;
+  }
+}
+
 /* Reduced motion: no movement anywhere. Fades stay short. */
 @media (prefers-reduced-motion: reduce) {
   :root {

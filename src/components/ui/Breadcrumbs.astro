@@ -47,7 +47,7 @@ const { items, class: className } = Astro.props;
   }
 
   /* Phones: one line; a long page name, which the H1 below repeats, is cut short. */
-  @media (max-width: 47.9375em) {
+  @media (max-width: 47.9375em), (max-height: 30em) and (orientation: landscape) {
     .crumbs ol {
       flex-wrap: nowrap;
     }

@@ -139,6 +139,13 @@ if (!first) throw new Error(`The banner "${title}" needs a photo`);
     }
   }
 
+  /* Very wide screens cut more off the photo: keep its middle, not only its lowest part. */
+  @media (min-width: 150em) {
+    .hero :global(.focus-bottom img) {
+      object-position: center 60%;
+    }
+  }
+
   .hero::after {
     content: '';
     position: absolute;
@@ -156,8 +163,8 @@ if (!first) throw new Error(`The banner "${title}" needs a photo`);
   .hero-tall::after {
     background: linear-gradient(
       180deg,
-      rgb(23 16 13 / 0) 12%,
-      rgb(23 16 13 / 0.72) 48%,
+      rgb(23 16 13 / 0) 5%,
+      rgb(23 16 13 / 0.78) 44%,
       rgb(23 16 13 / 0.92) 78%,
       var(--night) 100%
     );
@@ -301,9 +308,11 @@ if (!first) throw new Error(`The banner "${title}" needs a photo`);
     }
   }
 
+  /* Narrow phones: slimmer buttons, so the two still fit side by side. */
   @media (max-width: 22.4375em) {
     .hero-actions :global(.btn) {
-      flex-basis: 100%;
+      padding-inline: 0.6rem;
+      font-size: 0.9375rem;
     }
   }
 
@@ -337,6 +346,13 @@ if (!first) throw new Error(`The banner "${title}" needs a photo`);
     }
   }
 
+  @media (max-width: 22.4375em) and (max-height: 700px) {
+    .hero-inner,
+    .hero-tall .hero-inner {
+      padding-top: 3.5rem;
+    }
+  }
+
   @media (max-width: 47.9375em) and (max-height: 600px) {
     .hero-inner {
       min-height: 0;
@@ -366,6 +382,70 @@ if (!first) throw new Error(`The banner "${title}" needs a photo`);
 
     .hero-text :global(h1) {
       font-size: 2rem;
+    }
+  }
+
+  /* Phones held sideways: heading left, text and buttons right, over an evenly darkened photo. */
+  @media (min-width: 35em) and (max-height: 30em) and (orientation: landscape) {
+    .hero :global(.hero-photo),
+    .hero-tall :global(.hero-photo) {
+      inset: 0;
+      height: auto;
+    }
+
+    .hero :global(.hero-photo img),
+    .hero-narrow :global(.hero-photo img) {
+      object-position: center;
+    }
+
+    .hero::after,
+    .hero-tall::after {
+      inset: 0;
+      height: auto;
+      background: linear-gradient(180deg, rgb(23 16 13 / 0.62), rgb(23 16 13 / 0.9));
+    }
+
+    .hero-inner,
+    .hero-tall .hero-inner {
+      min-height: calc(100svh - var(--header-height) - var(--contact-bar, 0rem));
+      padding-block: 1.25rem;
+    }
+
+    .hero-text {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 1.5rem;
+    }
+
+    .hero-tall .hero-text {
+      align-items: start;
+    }
+
+    .hero-text::before {
+      content: none;
+    }
+
+    .hero-text :global(h1) {
+      font-size: 2rem;
+    }
+
+    .hero-lede {
+      font-size: 1rem;
+    }
+
+    .hero-actions {
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .hero-actions :global(.btn) {
+      min-height: 3rem;
+      padding-inline: 0.8rem;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+    }
+
+    .hero-after {
+      margin-top: 0.75rem;
     }
   }
 </style>

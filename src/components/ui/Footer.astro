@@ -269,6 +269,14 @@ const year = new Date().getFullYear();
     margin-right: var(--space-4);
   }
 
+  /* Small laptops: the email address and the page names keep to one line. */
+  @media (min-width: 64em) and (max-width: 79.9375em) {
+    .footer-grid {
+      grid-template-columns: 1.1fr max-content 1.2fr max-content;
+      gap: var(--space-10) var(--space-8);
+    }
+  }
+
   @media (max-width: 63.9375em) {
     .footer-grid {
       grid-template-columns: 1fr 1fr;

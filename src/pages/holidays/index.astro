@@ -84,7 +84,7 @@ const bannerPhotos = [
             alt={item.data.images.hero.alt}
             href={packageHref(item)}
             headingLevel={3}
-            sizes="(min-width: 1366px) 300px, (min-width: 1024px) 22vw, (min-width: 768px) 45vw, calc(100vw - 2rem)"
+            sizes="(min-width: 1366px) 300px, (min-width: 1280px) 22vw, (min-width: 1024px) 28vw, (min-width: 560px) 45vw, calc(100vw - 2rem)"
             phoneAspect={16 / 10}
           />
         </li>
@@ -150,7 +150,21 @@ const bannerPhotos = [
 
   @media (min-width: 1024px) {
     .list-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .list-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Large phones and phones held sideways: two across. */
+  @media (min-width: 560px) and (max-width: 767.98px) {
+    .list-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-4);
     }
   }
 

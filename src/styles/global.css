@@ -103,6 +103,12 @@
     }
   }
 
+  @media (min-width: 200em) {
+    html {
+      font-size: 175%;
+    }
+  }
+
   body {
     min-height: 100vh;
     background: var(--bg);
