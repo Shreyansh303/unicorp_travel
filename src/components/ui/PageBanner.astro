@@ -56,7 +56,7 @@ const crop = async ({ src, alt, phonePosition, focus = 'bottom' }: BannerPhoto) 
     },
     {
       widths: [1024, 1366, 1600, 1920, 2400],
-      sizes: 'max(100vw, 92vh)',
+      sizes: 'max(100vw, 140vh)',
       quality: photoQuality,
     },
   ]),
@@ -174,7 +174,7 @@ if (!first) throw new Error(`The banner "${title}" needs a photo`);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    min-height: min(47rem, calc(100vh - var(--header-height)));
+    min-height: calc(100svh - var(--header-height));
     padding-block: 4rem 3.25rem;
   }
 

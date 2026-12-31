@@ -82,3 +82,33 @@ for (const [width, height] of [
     }
   });
 }
+
+for (const [width, height] of [
+  [390, 844],
+  [430, 932],
+  [600, 960],
+  [768, 1024],
+  [1024, 1366],
+  [1366, 1024],
+  [1440, 1200],
+  [1920, 1087],
+  [2560, 1440],
+  [3840, 2160],
+] as const) {
+  test(`${width}x${height}: the first photo section reaches the bottom of the screen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const path of [...pages, '/privacy']) {
+      await page.goto(path);
+      const gap = await page.evaluate(() => {
+        const bar = document.querySelector('.floating-fixed');
+        const bottom =
+          bar && window.innerWidth < 768 ? bar.getBoundingClientRect().top : window.innerHeight;
+        return bottom - (document.querySelector('.hero')?.getBoundingClientRect().bottom ?? 0);
+      });
+      expect(gap, path).toBeLessThan(1);
+    }
+  });
+}
