@@ -1,12 +1,20 @@
 /**
- * Staff desks: every desk with its people on /contact and /about, the visa desk also on the visa
- * service page. Nothing in the header, footer or other pages.
+ * Staff: every desk with its people on /contact, everyone once on /about, the visa desk also on the
+ * visa service page. Nothing in the header, footer or other pages.
  */
 import { expect, test } from '@playwright/test';
-import { desksFor, mailtoHref, site, staffDesks, telHref } from '../../src/config/site';
+import {
+  desksFor,
+  mailtoHref,
+  site,
+  staffDesks,
+  teamMembers,
+  telHref,
+} from '../../src/config/site';
 import { allRoutes } from '../routes';
 
 const allDesks = staffDesks();
+const team = teamMembers();
 const visaDesks = desksFor('visa-passport');
 const visaPath = '/services/visa-passport';
 const visaPages = [visaPath, '/contact', '/about'];
@@ -22,6 +30,11 @@ test('the facts list the right desks for each page', () => {
   expect(visaDesks.map((desk) => desk.id)).toEqual(['visa']);
 });
 
+test('the team list has everyone on a desk, each once', () => {
+  const names = allDesks.flatMap((desk) => desk.people.map((person) => person.name));
+  expect(team.map((person) => person.name)).toEqual([...new Set(names)]);
+});
+
 for (const viewport of [
   { width: 375, height: 800 },
   { width: 768, height: 900 },
@@ -30,27 +43,44 @@ for (const viewport of [
   test.describe(`at ${viewport.width}px`, () => {
     test.use({ viewport });
 
-    for (const [path, title] of [
-      ['/contact', 'Department contacts'],
-      ['/about', 'Our team'],
-    ] as const) {
-      test(`${path} shows every desk with tel and mailto links`, async ({ page }) => {
-        await page.goto(path);
-        await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
-        for (const desk of allDesks) {
-          const block = page.locator(`[data-desk="${desk.id}"]`);
-          await expect(block.getByRole('heading', { name: desk.name })).toBeVisible();
-          for (const person of desk.people) {
-            const item = block.locator('li', { hasText: person.name });
-            await expect(item.locator(`a[href="${telHref(person.phone)}"]`)).toBeVisible();
-            await expect(item.locator(`a[href="${mailtoHref(person.email)}"]`)).toBeVisible();
-          }
+    test('/contact shows every desk with tel and mailto links', async ({ page }) => {
+      await page.goto('/contact');
+      await expect(
+        page.getByRole('heading', { level: 2, name: 'Department contacts' }),
+      ).toBeVisible();
+      for (const desk of allDesks) {
+        const block = page.locator(`[data-desk="${desk.id}"]`);
+        await expect(block.getByRole('heading', { name: desk.name })).toBeVisible();
+        for (const person of desk.people) {
+          const item = block.locator('li', { hasText: person.name });
+          await expect(item.locator(`a[href="${telHref(person.phone)}"]`)).toBeVisible();
+          await expect(item.locator(`a[href="${mailtoHref(person.email)}"]`)).toBeVisible();
         }
-        expect(
-          await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-        ).toBe(true);
-      });
-    }
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+    });
+
+    test('/about shows everyone once, with what they handle and tel and mailto links', async ({
+      page,
+    }) => {
+      await page.goto('/about');
+      await expect(page.getByRole('heading', { level: 2, name: 'Our team' })).toBeVisible();
+      await expect(page.locator('[data-person]')).toHaveCount(team.length);
+      for (const person of team) {
+        const item = page.locator(`[data-person="${person.name}"]`);
+        await expect(item.getByRole('heading', { name: person.name })).toBeVisible();
+        for (const line of [person.title, person.handles]) {
+          if (line) await expect(item.getByText(line, { exact: true })).toBeVisible();
+        }
+        await expect(item.locator(`a[href="${telHref(person.phone)}"]`)).toBeVisible();
+        await expect(item.locator(`a[href="${mailtoHref(person.email)}"]`)).toBeVisible();
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+    });
 
     test('the visa service page shows the visa desk', async ({ page }) => {
       await page.goto(visaPath);

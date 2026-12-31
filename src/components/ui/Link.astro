@@ -1,7 +1,7 @@
 ---
 /**
  * Text link. `inline` sits inside running text (always underlined, so it never relies on
- * colour alone). `standalone` is a bold call-to-action link with an arrow.
+ * colour alone). `standalone` is a bold call-to-action link with an arrow, underlined on hover.
  * `state` forces a visual state for the styleguide only.
  */
 import type { HTMLAttributes } from 'astro/types';
@@ -48,7 +48,6 @@ const {
   .link:where(:hover, .is-hover) {
     color: var(--text);
     text-decoration-color: var(--accent);
-    text-decoration-thickness: 3px;
   }
 
   .link:where(:active, .is-active) {
@@ -66,9 +65,14 @@ const {
     gap: var(--space-2);
     min-height: var(--tap);
     color: var(--text);
-    font-weight: var(--weight-black);
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 3px;
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+  }
+
+  .link-standalone:where(:hover, .is-hover) {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
   }
 
   .link-standalone :global(.link-arrow) {

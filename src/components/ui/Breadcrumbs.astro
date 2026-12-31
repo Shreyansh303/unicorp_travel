@@ -78,14 +78,11 @@ const { items, class: className } = Astro.props;
     align-items: center;
     min-height: 1.5rem;
     color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--border-strong);
-    text-underline-offset: 0.2em;
   }
 
   .crumbs a:hover {
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
   .crumbs [aria-current='page'] {

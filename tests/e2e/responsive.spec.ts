@@ -38,10 +38,17 @@ for (const [width, height] of sizes) {
     for (const path of pages) {
       await page.goto(path);
       const found = await page.evaluate(() => {
+        // Lines of text only: an icon in the link has its own top edge.
         const lines = (element: Element) => {
-          const range = document.createRange();
-          range.selectNodeContents(element);
-          return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+          const tops = new Set<number>();
+          const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          while (texts.nextNode()) {
+            if (!texts.currentNode.textContent?.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(texts.currentNode);
+            for (const rect of range.getClientRects()) tops.add(Math.round(rect.top));
+          }
+          return tops.size;
         };
         return {
           sideways: document.documentElement.scrollWidth - window.innerWidth,

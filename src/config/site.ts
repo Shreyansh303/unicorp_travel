@@ -226,9 +226,9 @@ export const site = {
   } satisfies Fact<Director[]>,
 
   /**
-   * Staff contacts by desk, from the client's company profile. All of them show on Contact and
-   * About (`staffDesks()`); the visa service page shows the visa desk. Not used in the header or
-   * footer.
+   * Staff contacts by desk, from the client's company profile. All of them show on Contact (by
+   * desk) and About (each person once, `teamMembers()`); the visa service page shows the visa desk.
+   * Not used in the header or footer.
    */
   contactDesks: [
     {
@@ -603,6 +603,31 @@ export function staffDesks(): ContactDesk[] {
     (desk: ContactDesk) =>
       (desk.status === 'verified' || desk.status === 'confirm') && desk.people.length > 0,
   );
+}
+
+/** Everyone on the staff desks, each once: the directors first, then the others in desk order. */
+export interface TeamMember extends StaffContact {
+  /** What the person handles, from their desks; `null` for a director on no other desk. */
+  handles: string | null;
+}
+
+export function teamMembers(): TeamMember[] {
+  const desks = staffDesks();
+  const people = new Map(desks.flatMap(({ people }) => people).map((who) => [who.name, who]));
+  return [...people.keys()].flatMap((name) => {
+    const own = desks.filter((desk) => desk.people.some((who) => who.name === name));
+    const person = own[0]?.people.find((who) => who.name === name);
+    if (!person) return [];
+    const ids = own.map(({ id }) => id);
+    const handles =
+      ids.includes('international') && ids.includes('domestic')
+        ? 'International and domestic flights and hotels'
+        : own
+            .filter(({ id }) => id !== 'management')
+            .map((desk) => desk.name)
+            .join(', ');
+    return [{ ...person, handles: handles || null }];
+  });
 }
 
 /** The desks of one page. */

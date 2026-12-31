@@ -3,6 +3,7 @@
  * Staff contacts grouped by desk (names, tel: and mailto: links), from `site.contactDesks`.
  * Stacks on phones and goes to a grid on wider screens. Renders nothing when there are no desks.
  */
+import Icon from './Icon.astro';
 import { mailtoHref, telHref, type ContactDesk } from '../../config/site';
 
 interface Props {
@@ -29,10 +30,12 @@ const Heading = `h${headingLevel}` as 'h3' | 'h4';
               <span class="person-name">{person.name}</span>
               {person.title && <span class="person-title">{person.title}</span>}
               <a class="person-link" href={telHref(person.phone)}>
-                {person.phone.display}
+                <Icon name="phone" size={18} />
+                <span>{person.phone.display}</span>
               </a>
               <a class="person-link person-mail" href={mailtoHref(person.email)}>
-                {person.email}
+                <Icon name="mail" size={18} />
+                <span>{person.email}</span>
               </a>
             </li>
           ))}
@@ -89,7 +92,7 @@ const Heading = `h${headingLevel}` as 'h3' | 'h4';
   /* Side by side only where the longest email address stays on one line. */
   @media (min-width: 768px) {
     .desk-people {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.25rem), 1fr));
       gap: var(--space-5) var(--space-6);
     }
   }
@@ -108,19 +111,24 @@ const Heading = `h${headingLevel}` as 'h3' | 'h4';
   .person-link {
     display: inline-flex;
     align-items: center;
+    gap: var(--space-2);
     justify-self: start;
     min-height: var(--tap);
     color: var(--ink);
+    font-size: 1rem;
     font-weight: var(--weight-medium);
-    text-decoration: underline;
-    text-decoration-color: var(--red-600);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
     overflow-wrap: anywhere;
   }
 
-  .person-link:hover {
-    text-decoration-thickness: 4px;
+  .person-link :global(.icon) {
+    flex: none;
+    color: var(--accent-text);
+  }
+
+  .person-link:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
   }
 
   @media (max-width: 767.98px) {
