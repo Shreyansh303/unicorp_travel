@@ -42,7 +42,7 @@ Section 5, content:
 
 Section 6, design and motion:
 
-- Tokens as CSS variables, including motion tokens. One typeface (Figtree) for headings and text, self-hosted, Latin subset, `font-display: swap`.
+- Tokens as CSS variables, including motion tokens. One typeface (Satoshi) for headings and text, self-hosted as the original file (its licence forbids subsetting), `font-display: swap`.
 - Animate only `transform` and `opacity` (plus SVG stroke for the route line). CLS under 0.1.
 - The LCP element is visible in the HTML at once; animation never delays it.
 - Respect `prefers-reduced-motion` (no smooth scroll, no parallax).
