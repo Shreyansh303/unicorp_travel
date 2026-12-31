@@ -1,0 +1,179 @@
+---
+/**
+ * First screen of an inner page: breadcrumbs, the H1, a short introduction and the page's actions
+ * (slot) over a photo that darkens towards the text. On phones the photo sits above the text.
+ * The photo is the likely LCP element, so it loads eagerly and is never animated.
+ */
+import type { ImageMetadata } from 'astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Photo from './Photo.astro';
+import Title from './Title.astro';
+import type { Crumb } from './types';
+import { photoSet, phoneQuality } from '../../lib/photo';
+
+interface Props {
+  title: string;
+  lede: string;
+  crumbs: Crumb[];
+  image: {
+    src: ImageMetadata;
+    alt: string;
+    /** Which side the phone crop keeps, as sharp takes it: 'left', 'right', 'top'. */
+    phonePosition?: string;
+  };
+}
+
+const { title, lede, crumbs, image } = Astro.props;
+
+const photo = await photoSet(image.src, [
+  {
+    media: '(max-width: 47.9375em)',
+    aspect: 390 / 260,
+    widths: [480, 640, 800, 1170],
+    sizes: '100vw',
+    quality: phoneQuality,
+    ...(image.phonePosition ? { position: image.phonePosition } : {}),
+  },
+  { widths: [1024, 1366, 1600, 1920, 2400], sizes: 'max(100vw, 56rem)' },
+]);
+---
+
+<section class="banner tone-ink" aria-labelledby="page-title">
+  <Photo set={photo} alt={image.alt} loading="eager" fetchpriority="high" class="banner-photo" />
+  <div class="wrap banner-inner">
+    <div class="banner-text">
+      <Breadcrumbs items={crumbs} />
+      <Title as="h1" id="page-title" class="t-display" text={title} />
+      <p>{lede}</p>
+      <div class="banner-actions">
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .banner :global(.banner-photo) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .banner :global(.banner-photo img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+  }
+
+  .banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      var(--night) 0%,
+      rgb(23 16 13 / 0.94) 38%,
+      rgb(23 16 13 / 0.5) 62%,
+      rgb(23 16 13 / 0.1) 100%
+    );
+  }
+
+  .banner-inner {
+    display: flex;
+    align-items: center;
+    min-height: min(34rem, calc(100vh - var(--header-height)));
+    padding-block: 3rem 3.5rem;
+  }
+
+  .banner-text {
+    max-width: 38rem;
+  }
+
+  .banner-text :global(h1) {
+    margin-top: var(--space-4);
+  }
+
+  .banner-text p {
+    margin-top: 1.1rem;
+    color: #f3ece7;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: 1.8rem;
+  }
+
+  @media (min-width: 48em) and (max-width: 63.9375em) {
+    .banner::after {
+      background: linear-gradient(
+        90deg,
+        var(--night) 0%,
+        rgb(23 16 13 / 0.92) 60%,
+        rgb(23 16 13 / 0.45) 100%
+      );
+    }
+  }
+
+  @media (max-width: 47.9375em) {
+    .banner :global(.banner-photo) {
+      inset: 0 0 auto;
+      height: 15rem;
+    }
+
+    .banner::after {
+      inset: 0 0 auto;
+      height: 15.1rem;
+      background: linear-gradient(180deg, rgb(23 16 13 / 0) 30%, var(--night) 98%);
+    }
+
+    .banner-inner {
+      min-height: 0;
+      padding-block: 11.5rem 2.75rem;
+    }
+
+    .banner-text p {
+      font-size: 1.0625rem;
+    }
+
+    .banner-actions {
+      gap: 0.6rem;
+    }
+
+    .banner-actions :global(.btn) {
+      flex: 1 1 auto;
+      min-height: 3.25rem;
+      padding-inline: var(--space-4);
+      white-space: nowrap;
+    }
+  }
+
+  /* Short phones (e.g. 375x667): less photo, so the buttons sit above the contact bar. */
+  @media (max-width: 47.9375em) and (max-height: 43.75em) {
+    .banner :global(.banner-photo) {
+      height: 11rem;
+    }
+
+    .banner::after {
+      height: 11.1rem;
+    }
+
+    .banner-inner {
+      padding-top: 7rem;
+    }
+  }
+</style>

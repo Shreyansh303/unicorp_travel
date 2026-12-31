@@ -261,33 +261,6 @@ test.describe('enquiry form', () => {
     await expect(page.locator('#enquiry-success')).toBeVisible();
   });
 
-  test('checks the GSTIN on the corporate form only when it is filled', async ({ page }) => {
-    await open(page, '/corporate-travel');
-    const form = page.locator('#enquiry');
-    await form.locator('[name="name"]').fill('Rohan Mehta');
-    await form.locator('[name="phone"]').fill('+91 88262 06177');
-    await form.locator('[name="company"]').fill('Example Systems Pvt Ltd');
-    const gstin = form.locator('[name="gstin"]');
-    await gstin.fill('09AAACU1234');
-    await form.locator('button[type="submit"]').click();
-    await expect(gstin).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.locator('#enquiry-gstin-error')).toContainText('15-character GSTIN');
-    // Typed in lower case, shown in upper case, and accepted.
-    await gstin.fill('');
-    await gstin.pressSequentially('09aaacu1234f1z5');
-    await expect(gstin).toHaveValue('09AAACU1234F1Z5');
-    await form.locator('button[type="submit"]').click();
-    const success = page.locator('#enquiry-success');
-    await expect(success).toBeVisible();
-    await expect(success.locator('[data-summary]')).toContainText('09AAACU1234F1Z5');
-    const message = whatsappText(
-      await success.locator('[data-handoff="whatsapp"]').getAttribute('href'),
-    );
-    expect(message).toContain('Company name: Example Systems Pvt Ltd');
-    expect(message).toContain('GSTIN: 09AAACU1234F1Z5');
-    expect(message).toContain('corporate travel');
-  });
-
   test('keyboard only: fill, submit and reach the WhatsApp and email hand-off', async ({
     page,
   }) => {
@@ -378,9 +351,7 @@ test.describe('enquiry form', () => {
     await expect(success.locator('[data-summary]')).toContainText(readable(later.iso));
   });
 
-  test('the package form carries the package name and reference', async ({
-    page,
-  }) => {
+  test('the package form carries the package name and reference', async ({ page }) => {
     const pkg = packageFacts[0];
     if (!pkg) throw new Error('No packages');
     await open(page, `/holidays/${pkg.slug}`);
@@ -493,7 +464,7 @@ test.describe('callback form', () => {
 });
 
 test.describe('FAQ accordions beside the new forms', () => {
-  for (const path of ['/services/visa-passport', '/corporate-travel']) {
+  for (const path of ['/services/visa-passport', '/services/hotels']) {
     test(`${path}: buttons with aria-expanded, operable by keyboard`, async ({ page }) => {
       await open(page, path);
       const button = page.locator('main [data-accordion-button]').first();

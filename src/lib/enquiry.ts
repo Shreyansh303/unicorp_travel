@@ -16,8 +16,10 @@ export function enquiryMessage(topic?: string): string {
     : greeting('I would like help planning a trip.');
 }
 
-/** For links that are not about one page, such as the footer's WhatsApp link. */
-export const generalEnquiryMessage = greeting('I have a travel enquiry.');
+/** The site's main request, for corporate pages and wherever no page topic applies. */
+export const proposalMessage = greeting(
+  'I would like to request a corporate travel proposal for my company.',
+);
 
 export function whatsappFor(topic?: string): string {
   return whatsappHref(enquiryMessage(topic));

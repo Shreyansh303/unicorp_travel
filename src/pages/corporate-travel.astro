@@ -1,280 +1,235 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
-import PageHero from '../components/ui/PageHero.astro';
-import Section from '../components/ui/Section.astro';
 import Button from '../components/ui/Button.astro';
-import Link from '../components/ui/Link.astro';
-import TickList from '../components/ui/TickList.astro';
-import HowItWorks from '../components/ui/HowItWorks.astro';
-import Accordion from '../components/ui/Accordion.astro';
+import FaqSplit from '../components/ui/FaqSplit.astro';
+import Icon, { type IconName } from '../components/ui/Icon.astro';
 import LogoStrip from '../components/ui/LogoStrip.astro';
-import Reveal from '../components/motion/Reveal.astro';
-import Photo from '../components/ui/Photo.astro';
-import EnquirySection from '../components/forms/EnquirySection.astro';
+import PageBanner from '../components/ui/PageBanner.astro';
+import PhotoSplit from '../components/ui/PhotoSplit.astro';
+import StepsBand from '../components/ui/StepsBand.astro';
+import Title from '../components/ui/Title.astro';
+import ProposalSection from '../components/forms/ProposalSection.astro';
 import { getServiceWithFaqs } from '../lib/content';
-import { callHref, emailFor, mobile, whatsappFor } from '../lib/enquiry';
-import { photoSet } from '../lib/photo';
+import { callHref, proposalMessage } from '../lib/enquiry';
 import { routes } from '../lib/routes';
-import meeting from '../assets/photos/corporate-meeting.jpg';
+import hycross from '../assets/photos/fleet/hycross-rear-seats.jpg';
 
 const entry = await getServiceWithFaqs('corporate');
 if (!entry) throw new Error('The corporate service entry is missing');
 const { service, faqs } = entry;
 const data = service.data;
-const topic = 'corporate travel for my company';
-const mailHref = emailFor('Corporate travel enquiry');
 
-// The "Who it is for" photo: 4:3, about 568px wide from 1366px (tablet and up only), cropped to it.
-const meetingPhoto = await photoSet(meeting, [
+const teams: { icon: IconName; title: string; text: string }[] = [
   {
-    aspect: 4 / 3,
-    widths: [480, 720, 960, 1380],
-    sizes: '(min-width: 1366px) 568px, (min-width: 1024px) 42vw, calc(100vw - 5rem)',
+    icon: 'users',
+    title: 'HR and administration',
+    text: 'Send one request with the travellers’ names, destinations and dates, along with any hotel, visa or car requirement. We reply with options that fit your travel policy, and book the ones you approve.',
   },
-]);
+  {
+    icon: 'receipt',
+    title: 'Finance',
+    text: 'Invoices are sent with the ticket or tour order. They are settled within the period agreed at the start, by your preferred mode of payment.',
+  },
+  {
+    icon: 'plane',
+    title: 'Travellers',
+    text: 'Travellers can call us if a flight is cancelled or a meeting overruns. Emergency support continues outside office hours.',
+  },
+];
+
+const guestServices = [
+  'Meet and assist service at Delhi Airport',
+  'Chauffeur-driven cars, including our own Toyota Hycross with captain seats',
+  'Hotels close to your office or venue',
+  'FRRO assistance for foreign nationals staying in India',
+];
 ---
 
 <PageLayout
   title={data.seo.title}
   description={data.seo.description}
-  topic={topic}
-  mood="corporate"
+  message={proposalMessage}
   image={data.image}
-  enquiry={{
-    title: 'Talk to the',
-    accent: 'corporate desk.',
-    text: 'Tell us roughly how many people travel, where to and who approves the trips. We will suggest a setup for your company.',
-    next: 'contact',
-  }}
+  enquiry={false}
 >
-  <PageHero
-    title="Corporate travel, on one desk"
-    eyebrow="For HR, admin and finance teams"
+  <PageBanner
+    title="Corporate travel management, from request to invoice"
     lede={data.intro}
     crumbs={[{ label: 'Home', href: routes.home }, { label: 'Corporate travel' }]}
-    image={data.image}
-    mood="corporate"
-    compact
+    image={{ ...data.image, phonePosition: 'right' }}
   >
-    <div class="hero-actions">
-      {mobile && (
-        <Button href={whatsappFor(topic)} size="lg" iconStart="whatsapp" external>
-          Talk to the corporate desk
-        </Button>
-      )}
-      {callHref && (
-        <Button href={callHref} variant="secondary" size="lg" iconStart="phone">
-          Call us
-        </Button>
-      )}
-    </div>
-    {mailHref && (
-      <p class="hero-mail">
-        Prefer email? <Link href={mailHref}>Send us a note</Link>, or{' '}
-        <Link href="#enquire">use the company enquiry form</Link>.
-      </p>
+    <Button href="#proposal">Request a proposal</Button>
+    {callHref && (
+      <Button href={callHref} variant="secondary" iconStart="phone">
+        Call us
+      </Button>
     )}
-  </PageHero>
+  </PageBanner>
 
-  <Section tone="ink" mood="corporate" aria-labelledby="handle-title" class="sec-compact">
-    <div class="handle-grid">
-      <div class="handle-head">
-        <h2 id="handle-title" class="t-h2">
-          What we handle
-        </h2>
-        <p class="t-muted">{data.summary}</p>
-      </div>
-      <TickList items={data.whatWeHandle} class="handle-list" />
+  <section class="band tone-white" aria-labelledby="teams-title">
+    <div class="wrap">
+      <Title id="teams-title" class="t-h2" text="Support across your organisation" />
+      <ul class="teams">
+        {teams.map((team) => (
+          <li>
+            <Icon name={team.icon} size={28} class="team-icon" />
+            <h3>{team.title}</h3>
+            <p>{team.text}</p>
+          </li>
+        ))}
+      </ul>
     </div>
-  </Section>
+  </section>
 
-  {data.whoItsFor && data.whoItsFor.length > 0 && (
-    <Section tone="white" mood="corporate" aria-labelledby="who-title" class="sec-compact">
-      <div class="who-grid">
-        <Reveal class="who-photo">
-          <Photo
-            set={meetingPhoto}
-            alt="A boardroom with a long table and leather chairs beside floor-to-ceiling windows"
-          />
-        </Reveal>
-        <div class="who-copy">
-          <h2 id="who-title" class="t-h2">
-            Who it is for
-          </h2>
-          <ul class="who-list">
-            {data.whoItsFor.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </Section>
-  )}
+  <StepsBand id="how-an-account-works" title="How an account works" steps={data.howItWorks} />
 
-  <Section tone="sand" mood="corporate" aria-labelledby="how-title" class="sec-compact">
-    <div data-reveal class="section-head">
-      <h2 id="how-title" class="t-h2">
-        How it works
-      </h2>
-      <p>From the first call to the trips themselves.</p>
-    </div>
-    <HowItWorks steps={data.howItWorks} swipe />
-  </Section>
-
-  <LogoStrip />
-
-  {faqs.length > 0 && (
-    <Section tone="white" mood="corporate" aria-labelledby="faq-title" class="sec-compact">
-      <div data-reveal class="section-head">
-        <h2 id="faq-title" class="t-h2">
-          Questions from companies
-        </h2>
+  <section class="band tone-white" aria-label="Changes, fares and supplier rates">
+    <div class="wrap terms">
+      <div>
+        <Title class="t-h3" text="Changes to travel plans" />
         <p>
-          <Link href={`${routes.faqs}#faq-corporate`}>See all FAQs</Link>.
+          We re-route and re-issue tickets when plans change. Airline rules apply to every change,
+          including any charge or fare difference.
+        </p>
+        <p>
+          For travel to other cities, our network partners in the major Indian metros and abroad
+          arrange services locally.
         </p>
       </div>
-      <Accordion
-        id="faq-corporate"
-        items={faqs.map((faq) => ({ title: faq.data.question, body: faq.rendered?.html ?? '' }))}
-        phoneRows
-      />
-    </Section>
-  )}
+      <div>
+        <Title class="t-h3" text="Fares and supplier rates" />
+        <p>
+          We check current fares and seat availability on the Galileo and Amadeus reservation
+          systems, and negotiate with airlines, hotels and other suppliers to suit your company’s
+          requirements.
+        </p>
+        <p>
+          On some international airlines, we can request extra baggage, an upgrade or a hotel stay
+          at no additional cost for business and first class passengers. Approval rests with the
+          airline, and its offers may change without notice.
+        </p>
+      </div>
+    </div>
+  </section>
 
-  <EnquirySection
-    title="Set up a"
-    accent="corporate account."
-    intro="Tell us about your company and how your people travel, then send it to us on WhatsApp or by email. Or ask the corporate desk to call you."
-    topic={topic}
-    formType="corporate"
-    formTitle="Company details"
-    mood="corporate"
-    foldLabel="Enquire about corporate travel"
-    class="sec-compact"
-  />
+  <PhotoSplit
+    id="guests"
+    title="Senior management and visiting guests"
+    image={{ src: hycross, alt: 'Two cream captain seats in the back of our Toyota Hycross' }}
+    natural
+  >
+    <ul class="guest-list">
+      {guestServices.map((item) => (
+        <li>
+          <Icon name="check" size={22} class="guest-tick" />
+          {item}
+        </li>
+      ))}
+    </ul>
+  </PhotoSplit>
+
+  <LogoStrip memberships={false}>
+    <p class="clients-text">
+      We arrange travel for manufacturers, export houses, multinational companies and charities, as
+      well as organisations in education and healthcare.
+    </p>
+  </LogoStrip>
+
+  <FaqSplit faqs={faqs} />
+
+  <ProposalSection text="Share your approximate travel volume and usual destinations. We will contact you to discuss your requirements, and then send a proposal." />
 </PageLayout>
 
 <style>
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
+  .band {
+    padding-block: var(--space-section);
+    background: var(--bg);
+    color: var(--text);
   }
 
-  .hero-mail {
+  .teams {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-8) var(--space-10);
+    margin-top: var(--space-10);
+  }
+
+  .teams li {
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--stone-300);
+  }
+
+  .teams :global(.team-icon) {
+    margin-bottom: var(--space-3);
+    color: var(--red-600);
+  }
+
+  .teams h3 {
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+
+  .teams p,
+  .terms p {
+    margin-top: 0.4rem;
     color: var(--text-muted);
+    text-wrap: pretty;
   }
 
-  .handle-grid {
+  .terms {
     display: grid;
-    gap: var(--space-8);
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-10) var(--space-16);
   }
 
-  .handle-head {
-    display: grid;
-    gap: var(--space-4);
-    align-content: start;
-    justify-items: start;
+  .terms p {
+    max-width: 58ch;
+    margin-top: 0.9rem;
   }
 
-  .handle-grid :global(.handle-list) {
-    font-size: var(--text-lg);
-  }
-
-  @media (min-width: 1024px) {
-    .handle-grid {
-      grid-template-columns: 5fr 7fr;
-      gap: var(--space-16);
-    }
-  }
-
-  .who-grid {
-    display: grid;
-    gap: var(--space-10);
-  }
-
-  @media (min-width: 1024px) {
-    .who-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-16);
-      align-items: center;
-    }
-  }
-
-  .who-grid :global(.who-photo) {
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    border-radius: var(--radius-sm);
-  }
-
-  .who-grid :global(.who-photo picture),
-  .who-grid :global(.who-photo img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .who-copy {
-    display: grid;
-    gap: var(--space-6);
-    justify-items: start;
-  }
-
-  .who-list {
+  .guest-list {
     display: grid;
     gap: var(--space-4);
-    width: 100%;
+    margin-top: 1.75rem;
   }
 
-  @media (max-width: 767.98px) {
-    /* The bottom bar already has WhatsApp and Call; the email and form routes are repeated at the end. */
-    .hero-actions,
-    .hero-mail {
-      display: none;
+  .guest-list li {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.7rem;
+  }
+
+  .guest-list :global(.guest-tick) {
+    margin-top: 0.15rem;
+    color: var(--red-300);
+  }
+
+  .clients-text {
+    max-width: 60ch;
+    margin: -0.6rem 0 1.8rem;
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 63.9375em) {
+    .teams {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
     }
 
-    .handle-grid {
-      gap: var(--space-5);
-    }
-
-    .handle-grid :global(.handle-list) {
-      gap: var(--space-3);
-      font-size: 1rem;
-    }
-
-    /* "Who it is for" is three short lines: a plain list, without the photo. */
-    .who-grid {
-      gap: 0;
-    }
-
-    .who-grid :global(.who-photo) {
-      display: none;
-    }
-
-    .who-copy {
-      gap: var(--space-4);
+    .terms {
+      grid-template-columns: 1fr;
     }
   }
 
-  .who-list li {
-    padding-top: var(--space-4);
-    border-top: 2px solid var(--ink);
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    font-weight: var(--weight-bold);
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-  }
-
-  @media (max-width: 767.98px) {
-    .who-list {
-      gap: var(--space-3);
+  @media (max-width: 47.9375em) {
+    .teams {
+      margin-top: 1.6rem;
     }
 
-    .who-list li {
-      padding-top: var(--space-3);
-      font-size: 1.1875rem;
+    .clients-text {
+      font-size: 1.0625rem;
     }
   }
 </style>

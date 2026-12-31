@@ -108,9 +108,11 @@ export const packageFacts: PackageFacts[] = packages.map((entry) => ({
   themes: listField(entry, 'themes'),
 }));
 
+/** Pages that end with the "Request a proposal" form for companies. */
+export const proposalPages = ['/', '/corporate-travel', '/request-a-proposal'];
+
 /** Pages with an enquiry form, and the form type each uses. */
 export const enquiryFormPages: { path: string; formType: string }[] = [
-  { path: '/corporate-travel', formType: 'corporate' },
   { path: '/contact', formType: 'general' },
   ...services
     .filter((entry) => field(entry, 'category') === 'related')

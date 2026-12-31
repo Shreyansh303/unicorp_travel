@@ -2,7 +2,6 @@
 question: 'Can you change or re-issue a ticket after it is booked?'
 services:
   - air-ticketing
-  - corporate
 order: 6
 demo: false
 ---

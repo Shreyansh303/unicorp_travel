@@ -1,9 +1,9 @@
 ---
-question: 'What is a travel implant?'
+question: 'Who can send travel requests on behalf of our company?'
 services:
   - corporate
 order: 3
 demo: false
 ---
 
-A travel implant is a member of our team who works from your office and handles bookings and queries for your staff. Whether it makes sense depends on how much your company travels, and we can discuss that with you.
+The people you nominate. You give us their names when the account is set up, and inform us when the list changes.

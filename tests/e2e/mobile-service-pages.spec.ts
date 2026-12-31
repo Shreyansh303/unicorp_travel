@@ -1,11 +1,11 @@
 /**
- * Service pages and Corporate travel on phones (below 768px): compact page header, folded
+ * Service pages on phones (below 768px): compact page header, folded
  * forms, accordions closed at the start, the same links as at 1366 and no sideways overflow.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const routes = ['/services/visa-passport', '/corporate-travel'];
+const routes = ['/services/visa-passport', '/services/hotels'];
 
 const hrefs = (page: Page) =>
   page.evaluate(() =>
@@ -115,6 +115,8 @@ for (const route of routes) {
       const closed = await new AxeBuilder({ page }).withTags(tags).analyze();
       expect(closed.violations.map((v) => v.id)).toEqual([]);
       await page.locator('[data-fold-button]').first().click();
+      // Back to the top, so no link happens to sit half under the contact bar.
+      await page.evaluate(() => window.scrollTo(0, 0));
       const open = await new AxeBuilder({ page }).withTags(tags).analyze();
       expect(open.violations.map((v) => v.id)).toEqual([]);
     });

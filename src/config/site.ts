@@ -367,35 +367,41 @@ export const site = {
    * 2026-10-30). User decision, 2026-10-31: show them on the strength of that profile, which
    * overrides the earlier hold that badges need separate proof. `file` is a name in
    * src/assets/badges/; `name` is the full organisation name and becomes the alt text. The marks
-   * belong to their organisations (see docs/image-credits.md). Render nothing while empty.
+   * belong to their organisations (see docs/image-credits.md). `caption` is the text beside the
+   * badge, line by line. Render nothing while empty.
    */
   memberships: [
     {
       name: 'International Air Transport Association (IATA)',
       short: 'IATA',
+      caption: ['IATA accredited agency', 'Code 14022982'],
       file: 'iata.png',
     },
     {
       name: 'Indian Association of Tour Operators (IATO), member',
       short: 'IATO',
+      caption: ['Indian Association of', 'Tour Operators, member'],
       file: 'iato.jpg',
     },
     {
       name: 'World Travel Agents Associations Alliance (WTAAA)',
       short: 'WTAAA',
+      caption: ['World Travel Agents', 'Associations Alliance'],
       file: 'wtaaa.jpg',
     },
     {
       name: 'Ministry of Tourism, Government of India',
       short: 'Ministry of Tourism, Govt. of India',
+      caption: ['Ministry of Tourism,', 'Govt. of India'],
       file: 'ministry-of-tourism.jpg',
     },
     {
       name: 'Ministry of Micro, Small and Medium Enterprises (MSME), Government of India',
       short: 'MSME, Govt. of India',
+      caption: ['MSME, Govt. of India'],
       file: 'msme.png',
     },
-  ] as readonly { name: string; short: string; file: string }[],
+  ] as readonly { name: string; short: string; caption: readonly string[]; file: string }[],
   /**
    * Certificates the company holds, from the client's own scans (supplied 2026-11-02). Shown as a
    * timeline on /about. `year` is empty where the certificate shows none. `details` is an optional
@@ -453,12 +459,16 @@ export const site = {
    * initials in a round badge) or `mark` (a small image) followed by the name. Shown under the client's stated business relationship; the client must
    * confirm the right to show each mark before production (see docs/image-credits.md).
    */
-  // Real logos lead, so the strip never opens on a name-only entry; those sit later in the loop
-  // (user request, 2026-11-03).
+  // In the order of the approved home page design; the four without a logo come last, and the strip
+  // leaves them out.
   clients: [
-    { name: 'FA Home and Apparel Pvt Ltd', logo: 'fa-home-and-apparel.png' },
-    { name: 'Gateway Distriparks', logo: 'gateway-distriparks.png' },
+    { name: 'JCB India', logo: 'jcb-india.svg' },
     { name: 'John Lewis', logo: 'john-lewis.svg' },
+    { name: 'Williams-Sonoma', logo: 'williams-sonoma.svg' },
+    { name: 'Save the Children', logo: 'save-the-children.svg' },
+    { name: 'Gateway Distriparks', logo: 'gateway-distriparks.png' },
+    { name: 'The British School New Delhi', logo: 'the-british-school-new-delhi.png' },
+    { name: 'FA Home and Apparel Pvt Ltd', logo: 'fa-home-and-apparel.png' },
     { name: 'Prits Leather Art', logo: 'prits-leather-art.png' },
     { name: 'Soccer International', logo: 'soccer-international.png' },
     { name: 'Avalon Information Systems', logo: 'avalon-information-systems.png' },
@@ -467,18 +477,14 @@ export const site = {
     { name: 'The Earth Saviours Foundation', logo: 'the-earth-saviours-foundation.png' },
     { name: 'Avadh Rail Infra', logo: 'avadh-rail-infra.png' },
     { name: 'Shipra Estate', logo: 'shipra-estate.png' },
-    { name: 'Ankhua Exports', monogram: 'AE' },
-    { name: 'JCB India', logo: 'jcb-india.svg' },
-    { name: 'Williams-Sonoma', logo: 'williams-sonoma.svg' },
-    { name: 'Octogen Trade Links India', monogram: 'OT' },
-    { name: 'Save the Children', logo: 'save-the-children.svg' },
     {
       name: 'Newsprint Trading and Sales Corporation',
       logo: 'newsprint-trading-and-sales-corporation.png',
     },
-    { name: 'The British School New Delhi', logo: 'the-british-school-new-delhi.png' },
-    { name: 'JSK Electricals', monogram: 'JSK' },
     { name: 'Medallay Exports', logo: 'medallay-exports.png' },
+    { name: 'Ankhua Exports', monogram: 'AE' },
+    { name: 'Octogen Trade Links India', monogram: 'OT' },
+    { name: 'JSK Electricals', monogram: 'JSK' },
     { name: 'Biz Tech Consultants', mark: 'biz-tech-consultants-mark.png' },
   ] as readonly {
     readonly name: string;
@@ -501,7 +507,6 @@ export const site = {
         { id: 'travel-management', name: 'Travel management', status: 'verified' },
         { id: 'policy-adherence', name: 'Travel-policy adherence', status: 'verified' },
         { id: 'supplier-negotiations', name: 'Supplier negotiations', status: 'verified' },
-        { id: 'travel-implant', name: 'Dedicated team and travel implant', status: 'verified' },
         { id: 'support-24x7', name: '24/7 support', status: 'verified' },
         { id: 'airport-assist', name: 'Meet and assist at Delhi Airport', status: 'verified' },
       ],
@@ -551,6 +556,31 @@ export const site = {
 };
 
 export type Site = typeof site;
+
+/**
+ * Who the corporate pages name first, in this order, with the role as those pages word it. Numbers
+ * and email addresses come from `contactDesks`, so they are written once.
+ */
+const keyContactRoles: readonly { name: string; desk: ContactDesk['id']; role: string }[] = [
+  { name: 'Vishal Tyagi', desk: 'management', role: 'Managing Director' },
+  {
+    name: 'Prabhanshu Nirwan',
+    desk: 'international',
+    role: 'International flight and hotel reservations',
+  },
+  { name: 'Sumit Sharma', desk: 'domestic', role: 'Domestic flight and hotel reservations' },
+  { name: 'Nalin Tyagi', desk: 'domestic', role: 'Domestic flight and hotel reservations' },
+  { name: 'Sharad Jain', desk: 'accounts', role: 'Accounts' },
+];
+
+/** The people behind "Your points of contact". Someone no longer on a shown desk is left out. */
+export function keyContacts(): (StaffContact & { role: string })[] {
+  const desks = desksFor('contact');
+  return keyContactRoles.flatMap(({ name, desk, role }) => {
+    const person = desks.find(({ id }) => id === desk)?.people.find((who) => who.name === name);
+    return person ? [{ ...person, role }] : [];
+  });
+}
 
 const phoneLabels: [keyof Site['phones'], (phone: Phone) => string][] = [
   ['mobile', (p) => (p.whatsapp ? 'Mobile and WhatsApp' : 'Mobile')],

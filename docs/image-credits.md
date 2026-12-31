@@ -34,6 +34,8 @@ All photographs in `src/assets/photos/` were downloaded from Unsplash (not hot-l
 | service-hotel.jpg | Hotel-style bedroom | Vojtech Bruzek | https://unsplash.com/photos/Yrxr3bsPdS0 | [Unsplash License](https://unsplash.com/license) | A bed with white linen and cushions in a softly lit hotel room |
 | service-forex.jpg | Indian rupee banknotes | rupixen | https://unsplash.com/photos/5lw6CLBZlCg | [Unsplash License](https://unsplash.com/license) | A close-up of scattered Indian rupee banknotes |
 | service-insurance.jpg | Silhouetted travellers with luggage at sunset | Artur Tumasjan | https://unsplash.com/photos/KZSNMN4VxR8 | [Unsplash License](https://unsplash.com/license) | Travellers with luggage silhouetted against a low sun in a terminal |
+| home-hero.jpg | Home, wide crop of the same photo as service-insurance.jpg | Artur Tumasjan | https://unsplash.com/photos/KZSNMN4VxR8 | [Unsplash License](https://unsplash.com/license) | Travellers with luggage in an airport terminal at sunset |
+| home-hero-phone.jpg | Home on phones, tall crop of the same photo | Artur Tumasjan | https://unsplash.com/photos/KZSNMN4VxR8 | [Unsplash License](https://unsplash.com/license) | Travellers with luggage in an airport terminal at sunset |
 | service-cruise.jpg | Cruise ship at sea | Josiah Weiss | https://unsplash.com/photos/tthKs4A7XMY | [Unsplash License](https://unsplash.com/license) | A large white cruise ship on calm blue sea under a bright sky |
 | service-mice.jpg | Audience at a conference session | Headway | https://unsplash.com/photos/F2KRf_QfCqw | [Unsplash License](https://unsplash.com/license) | Delegates seated in a dim hall watching a conference session |
 | service-rail.jpg | Shinkansen passing a mountain | Spenser Sembrat | https://unsplash.com/photos/9H6ZPRr7j6Q | [Unsplash License](https://unsplash.com/license) | A white Japanese bullet train speeding past a mountain |
@@ -68,6 +70,7 @@ Supplied by the client (2026-10-19), not licensed from a third party.
 | File | Use |
 |---|---|
 | src/assets/brand/logo.png | Header logo, high-resolution version supplied 2026-10-21 (transparent margins trimmed; Astro generates the delivered sizes) |
+| src/assets/brand/logo-light.png | Header logo on dark: `logo.png` with its black lettering recoloured white. Temporary, until the client supplies a white version |
 | public/favicon.svg | Favicon, from the supplied vector mark (2026-10-21), filled in the logo red `#db2228` on a white disc |
 | public/favicon-32x32.png, public/apple-touch-icon.png | PNG fallback and home-screen icon, rendered from `public/favicon.svg` |
 

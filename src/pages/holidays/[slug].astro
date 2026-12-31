@@ -102,7 +102,6 @@ const priceRows = [
   title={data.seo.title}
   description={data.seo.description}
   topic={topic}
-  overlayHeader
   enquireBar
   image={data.images.hero}
   enquiry={{
@@ -476,7 +475,7 @@ const priceRows = [
 
     .itin-head {
       position: sticky;
-      top: var(--space-8);
+      top: calc(var(--header-height) + var(--space-6));
       align-self: start;
     }
 
@@ -780,7 +779,7 @@ const priceRows = [
   /* Short phones (e.g. 375x667): a shorter photo keeps the button above the bottom bar. */
   @media (max-width: 767.98px) and (max-height: 700px) {
     .pk-arch {
-      height: 13.5rem;
+      height: 11.5rem;
     }
   }
 </style>

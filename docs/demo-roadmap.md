@@ -19,6 +19,8 @@ Confirmed with the user on 2026-10-18 (M0).
 | Visual direction (M2) | Mock C "Monsoon" (warm, expressive, holiday-first; Bricolage Grotesque and Figtree; route line looping through arched photos), recoloured to Unicorp's brand colours: mainly red, black and white. The reference red is `#ED0000`, the dominant colour on the old site. Chosen by the user on 2026-10-18. |
 | Hero photos (after M6) | /holidays, /services and /plan-my-trip get a slow crossfade of photos in the hero, about 5 s per photo, without a pause button (the user removed it on 2026-10-19, accepting that this falls short of WCAG 2.2.2). This is the only exception to the no-carousel rule in section 6. Requested by the user on 2026-10-19. |
 | Home hero photos (mobile redesign) | Home gets the same crossfade at every width: Udaipur, Kerala backwaters, Tegalalang (Bali), Marina Bay (Singapore) and the Swiss Alps, each with a destination chip that changes with the photo. Only photos whose location the credits confirm are captioned. Requested by the user on 2026-10-21. |
+| Corporate-first redesign (2026-12) | The client's business is mainly corporate travel, so Home, the menu and the main call to action ("Request a proposal") now speak to companies; holidays stay as a section of the site. This replaces "Monsoon" and the route line on the pages rebuilt so far (Home, /corporate-travel, /request-a-proposal, header, footer, contact buttons): near-black, burgundy, ivory and the brand red, heavy sans-serif headings that end in a red dot, one full-width photo at the top (no slideshow on Home). The other pages keep their old layout in the new colours until they are rebuilt. The wording is the approved draft 2 (formal). The travel implant service is not offered (client). |
+| Typeface (2026-12) | Figtree for everything. The approved mock-up uses Satoshi, whose licence does not allow the font file in a public repository, so it is not used while the GitHub repository is public. |
 | Sample content labels | Sample content (`demo: true`) is no longer labelled on the page (user decision, 2026-10-25). It stays blocked from production by the `DEMO=false` build failure. |
 | Preview hosting | Vercel. `X-Robots-Tag` set in `vercel.json`, driven by the `DEMO` flag. The user signs in to the Vercel CLI; deploys happen only with the user's approval. |
 
@@ -100,7 +102,7 @@ Put every fact below in **one** file (for example `src/config/site.ts`) and read
 
 Services, as listed on the old site (rewrite all copy; P-04, P-07):
 
-- **Corporate travel:** travel management, travel-policy adherence, supplier negotiations, dedicated team and travel implant, 24/7 support (**confirm** the 24/7 claim).
+- **Corporate travel:** travel management, travel-policy adherence, supplier negotiations, dedicated team, 24/7 support (**confirm** the 24/7 claim).
 - **Leisure travel:** domestic and international holidays.
 - **Travel-related services:** visa and passport assistance; hotel reservations; foreign exchange facilitation; travel insurance; cruise reservations; MICE (meetings, incentives, conferences, events); car and coach rentals; international rail reservations; FRRO (Foreigners Regional Registration Office) assistance.
 
@@ -151,8 +153,8 @@ Services, as listed on the old site (rewrite all copy; P-04, P-07):
 - Animate only `transform` and `opacity` (plus SVG stroke for the route line). No layout-shifting animation; CLS under 0.1.
 - The LCP element (hero heading or image) is visible immediately in HTML; animation decorates it and never delays it (the old site hid hero text until the slider script ran: P-28).
 - Respect `prefers-reduced-motion`: replace movement with fades or no animation, and turn off smooth scroll and parallax.
-- No auto-advancing carousel or slider, with one exception: the hero photo crossfade on Home, /holidays, /services and /plan-my-trip (user decisions, 2026-10-19 and 2026-10-21). It is a slow opacity crossfade between a few photos, about 5 s per photo. At the user's request it has no pause button, which falls short of WCAG 2.2.2 (pause, stop, hide); reduced motion and keyboard focus inside the hero stop it. The first photo is in the HTML and is the LCP image, and the other photos load after first paint. Under reduced motion the crossfade never starts and the first photo stays. It pauses while the tab is hidden and while keyboard focus is inside the hero. On phones the offer and the call to action come before the photos. Any other carousel still needs visible controls and a pause button (P-24).
-- Second exception (user decision, 2026-10-30): the client logo strip "Companies we handle" on Home and /corporate-travel, a single row of logos that scrolls slowly and continuously (CSS transform only, about 60 s per loop). Like the hero crossfade it has no pause button: the user removed it on 2026-10-31, accepting that this falls short of WCAG 2.2.2. A Next button (added 2026-11-02) glides the row forward by about one screen of logos, then the slow scroll continues; still no pause. Logos are always in colour; a company with no usable official logo is a text tile. It pauses while the pointer is over it. Under reduced motion the Next button is hidden. Under reduced motion it is a static wrapped grid. Logos are lazy-loaded, below the fold, and never the LCP element; the duplicate set that makes the loop seamless is `aria-hidden`.
+- No auto-advancing carousel or slider, with one exception: the hero photo crossfade on /holidays, /services and /plan-my-trip (user decision, 2026-10-19; Home lost it in the corporate-first redesign). It is a slow opacity crossfade between a few photos, about 5 s per photo. At the user's request it has no pause button, which falls short of WCAG 2.2.2 (pause, stop, hide); reduced motion and keyboard focus inside the hero stop it. The first photo is in the HTML and is the LCP image, and the other photos load after first paint. Under reduced motion the crossfade never starts and the first photo stays. It pauses while the tab is hidden and while keyboard focus is inside the hero. On phones the offer and the call to action come before the photos. Any other carousel still needs visible controls and a pause button (P-24).
+- Second exception (user decision, 2026-10-30): the client logo row "Our clients" on Home and /corporate-travel, a single row of logos that scrolls slowly and continuously (CSS transform only, 70 s per loop). It has no buttons: the user removed the pause button on 2026-10-31, accepting that this falls short of WCAG 2.2.2, and the approved redesign has no Next button. It pauses while the pointer is over it. Under reduced motion it is a static wrapped grid. Clients without a usable logo are left out of the row (they stay in `site.ts`). Logos are lazy-loaded, below the fold, and never the LCP element; the duplicate set that makes the loop seamless is `aria-hidden`.
 - Load GSAP and ScrollTrigger only on pages that use them, and only after first paint.
 - Interactions respond within 100 ms; INP under 200 ms.
 
@@ -194,9 +196,10 @@ Site map:
 
 | Route | Page |
 |---|---|
-| `/` | Home: offer, services overview, featured packages, why Unicorp (facts only), corporate teaser, enquiry call to action |
+| `/` | Home, for companies: offer, client logos and memberships, services, how we work, what we provide, events, points of contact, questions, proposal form |
 | `/about` | About: who we are, how we work, facts block (F-09) |
-| `/corporate-travel` | Corporate travel offer, with a corporate enquiry form (F-01) |
+| `/corporate-travel` | Corporate travel offer, with the proposal form (F-01) |
+| `/request-a-proposal` | The proposal form for companies, with the next steps (F-01) |
 | `/holidays` | Package listing with filters (F-03, F-04) |
 | `/holidays/[slug]` | Package detail (F-03) |
 | `/services` | Travel-related services overview |

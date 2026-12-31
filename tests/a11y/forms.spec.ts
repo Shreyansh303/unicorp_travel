@@ -30,7 +30,6 @@ for (const width of [375, 1366]) {
     for (const path of [
       '/services/visa-passport',
       '/holidays/kerala-backwaters-and-hills',
-      '/corporate-travel',
       '/contact',
     ]) {
       test(`${path} forms in the error and success states`, async ({ page }) => {

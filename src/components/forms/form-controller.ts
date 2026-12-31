@@ -1,5 +1,5 @@
 /**
- * Browser side of the enquiry and callback forms (F-01, F-02). For every form marked
+ * Browser side of the proposal, enquiry and callback forms (F-01, F-02). For every form marked
  * `data-enquiry-form` it:
  * - checks each field on submit (rules come from data attributes set by the components),
  * - shows errors under the fields, tied with aria-describedby and aria-invalid, and an error
@@ -20,6 +20,7 @@ import {
   type ContactField,
 } from '../../lib/submit-enquiry';
 import {
+  isBusinessPhone,
   isCount,
   isEmail,
   isGstin,
@@ -45,8 +46,32 @@ function named(form: HTMLFormElement, name: string): Control | null {
   return form.querySelector<Control>(`[name="${name}"]`);
 }
 
+/** The "choose at least one" group a checkbox belongs to, if any. */
+function groupOf(control: Control): HTMLFieldSetElement | null {
+  return control.closest<HTMLFieldSetElement>('fieldset[data-check-group]');
+}
+
+/** The checkbox that stands for its group: it carries the group's error and answer. */
+function leadOf(group: HTMLFieldSetElement): HTMLInputElement | null {
+  return group.querySelector<HTMLInputElement>('input[type="checkbox"]');
+}
+
+function checkedIn(group: HTMLFieldSetElement): string[] {
+  return Array.from(
+    group.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked'),
+    (box) => box.value,
+  );
+}
+
 /** The first problem with a field's value, or null when it is fine. */
 function problemWith(control: Control, form: HTMLFormElement): string | null {
+  const group = groupOf(control);
+  if (group) {
+    return control === leadOf(group) && checkedIn(group).length === 0
+      ? (group.dataset['requiredMessage'] ?? 'Choose at least one')
+      : null;
+  }
+  const invalid = control.dataset['invalidMessage'];
   if (control instanceof HTMLInputElement && control.type === 'checkbox') {
     return control.required && !control.checked
       ? (control.dataset['requiredMessage'] ?? 'Tick this box to continue')
@@ -65,11 +90,13 @@ function problemWith(control: Control, form: HTMLFormElement): string | null {
   }
   switch (control.dataset['check']) {
     case 'name':
-      return isName(value) ? null : messages.name.invalid;
+      return isName(value) ? null : (invalid ?? messages.name.invalid);
     case 'phone':
-      return parseIndianPhone(value) ? null : messages.phone.invalid;
+      return parseIndianPhone(value) ? null : (invalid ?? messages.phone.invalid);
+    case 'business-phone':
+      return isBusinessPhone(value) ? null : (invalid ?? messages.phone.invalid);
     case 'email':
-      return isEmail(value) ? null : messages.email.invalid;
+      return isEmail(value) ? null : (invalid ?? messages.email.invalid);
     case 'gstin':
       return isGstin(value) ? null : messages.gstin.invalid;
     case 'count': {
@@ -193,8 +220,17 @@ function collect(form: HTMLFormElement): EnquiryData {
   const answers: EnquiryAnswer[] = controlsOf(form)
     .filter((control) => !contactNames.includes(control.name))
     .filter((control) => control !== topicField)
-    .filter((control) => !(control instanceof HTMLInputElement && control.type === 'checkbox'))
-    .map((control) => ({ label: labelOf(control), value: displayValue(control) }))
+    .filter((control) => {
+      const group = groupOf(control);
+      if (group) return control === leadOf(group);
+      return !(control instanceof HTMLInputElement && control.type === 'checkbox');
+    })
+    .map((control) => {
+      const group = groupOf(control);
+      return group
+        ? { label: group.dataset['checkGroup'] ?? '', value: checkedIn(group).join(', ') }
+        : { label: labelOf(control), value: displayValue(control) };
+    })
     .filter((answer) => answer.value !== '');
   const packageRef = value('packageRef');
   const email = value('email');
@@ -289,7 +325,9 @@ function bind(form: HTMLFormElement): void {
   // Re-check a field that shows an error as it is corrected, and clear it once fixed. This runs
   // on input, not on blur, so the layout never shifts under a pointer that is pressing a button.
   const recheck = (event: Event) => {
-    const control = event.target as Control;
+    const target = event.target as Control;
+    const group = groupOf(target);
+    const control = (group && leadOf(group)) ?? target;
     if (control.getAttribute('aria-invalid') !== 'true') return;
     const message = problemWith(control, form);
     if (message) {

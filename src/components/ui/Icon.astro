@@ -1,6 +1,7 @@
 ---
 /**
- * Inline line icons (24px grid, 2px stroke, after the ISC-licensed Lucide set).
+ * Inline line icons (24px grid, 1.7px stroke, after the ISC-licensed Lucide set). Sized in rem, so
+ * they grow with the text.
  * Decorative by default (aria-hidden). Pass `label` when the icon carries meaning on its own.
  */
 import { iconPaths, type IconName } from './icons';
@@ -21,10 +22,11 @@ const { name, size = 20, label, class: className } = Astro.props;
   class:list={['icon', className]}
   width={size}
   height={size}
+  style={`width:${size / 16}rem;height:${size / 16}rem`}
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
-  stroke-width="2"
+  stroke-width="1.7"
   stroke-linecap="round"
   stroke-linejoin="round"
   role={label ? 'img' : undefined}

@@ -1,0 +1,31 @@
+---
+/**
+ * A heading that closes with the red dot from the wordmark. The last word and the dot stay on one
+ * line. The dot is decoration, so assistive technology reads only the words.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'h2'> {
+  text: string;
+  as?: 'h1' | 'h2' | 'h3';
+}
+
+const { text, as: Tag = 'h2', ...rest } = Astro.props;
+const split = text.lastIndexOf(' ') + 1;
+const start = text.slice(0, split);
+const last = text.slice(split);
+---
+
+<Tag {...rest}>
+  {start}
+  <span class="title-end">
+    {last}
+    <span class="dot" aria-hidden="true"></span>
+  </span>
+</Tag>
+
+<style>
+  .title-end {
+    white-space: nowrap;
+  }
+</style>

@@ -1,7 +1,7 @@
 /**
  * The one place an enquiry is submitted (roadmap section 4, "Form submission in the demo").
  *
- * Every form (enquiry, callback, Plan my trip) builds an `EnquiryData` and calls
+ * Every form (proposal, enquiry, callback, Plan my trip) builds an `EnquiryData` and calls
  * `submitEnquiry()`. The forms only read the `SubmitResult`, so a real endpoint can replace the
  * demo implementation at launch without touching them: write another `EnquirySubmitter` (for
  * example one that POSTs the data and still returns the hand-off links) and assign it to
@@ -12,10 +12,17 @@
  * themselves: a wa.me link and a mailto link, both built with the site.ts helpers.
  */
 import { mailtoHref, shown, site, whatsappHref } from '../config/site';
-import { greeting } from './enquiry';
-import { isEmail, isName, messages, parseIndianPhone } from './validation';
+import { greeting, proposalMessage } from './enquiry';
+import {
+  isBusinessPhone,
+  isEmail,
+  isIndianPhone,
+  isName,
+  messages,
+  parseIndianPhone,
+} from './validation';
 
-export type EnquiryKind = 'enquiry' | 'callback' | 'plan';
+export type EnquiryKind = 'proposal' | 'enquiry' | 'callback' | 'plan';
 
 export interface EnquiryAnswer {
   /** The question as the form asks it, e.g. "Travel date". */
@@ -62,12 +69,14 @@ export type SubmitResult =
 export type EnquirySubmitter = (data: EnquiryData) => Promise<SubmitResult>;
 
 const openers: Record<EnquiryKind, (topic: string) => string> = {
+  proposal: () => proposalMessage,
   enquiry: (topic) => greeting(`I would like to ask about ${topic}.`),
   callback: (topic) => greeting(`please call me back about ${topic}.`),
   plan: () => greeting('I would like to plan a trip.'),
 };
 
 const subjects: Record<EnquiryKind, (topic: string, name: string) => string> = {
+  proposal: (_topic, name) => `Corporate travel proposal request: ${name}`,
   enquiry: (topic) => `Enquiry: ${capitalise(topic)}`,
   callback: (topic) => `Callback request: ${topic}`,
   plan: (_topic, name) => `Plan my trip: ${name}`,
@@ -77,15 +86,18 @@ function capitalise(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Checks the contact details every request needs. */
+/** Checks the contact details every request needs. Proposal requests may come from abroad. */
 export function checkContact(
   contact: EnquiryData['contact'],
+  kind: EnquiryKind = 'enquiry',
 ): Partial<Record<ContactField, string>> {
   const errors: Partial<Record<ContactField, string>> = {};
   if (!contact.name.trim()) errors.name = messages.name.required;
   else if (!isName(contact.name)) errors.name = messages.name.invalid;
   if (!contact.phone.trim()) errors.phone = messages.phone.required;
-  else if (!parseIndianPhone(contact.phone)) errors.phone = messages.phone.invalid;
+  else if (!(kind === 'proposal' ? isBusinessPhone : isIndianPhone)(contact.phone)) {
+    errors.phone = messages.phone.invalid;
+  }
   if (contact.email?.trim() && !isEmail(contact.email)) errors.email = messages.email.invalid;
   return errors;
 }
@@ -113,7 +125,7 @@ export function summarise(data: EnquiryData): EnquirySummary {
 
 /** Demo: validate, keep nothing, and hand the summary back for WhatsApp or email. */
 const demoSubmitter: EnquirySubmitter = async (data) => {
-  const errors = checkContact(data.contact);
+  const errors = checkContact(data.contact, data.kind);
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
   const summary = summarise(data);

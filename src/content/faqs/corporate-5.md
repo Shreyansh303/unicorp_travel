@@ -6,4 +6,4 @@ order: 5
 demo: false
 ---
 
-We deliver the tickets or tour orders to the traveller along with the invoices. We expect the invoices to be settled within the period agreed with you, through the payment modes you prefer.
+We send each invoice with the ticket or tour order. It is settled within the period agreed with you, by your preferred mode of payment.

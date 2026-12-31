@@ -4,6 +4,8 @@
       "staticDistDir": "./dist",
       "url": [
         "http://localhost/",
+        "http://localhost/corporate-travel/",
+        "http://localhost/request-a-proposal/",
         "http://localhost/holidays/",
         "http://localhost/holidays/kerala-backwaters-and-hills/",
         "http://localhost/services/visa-passport/",

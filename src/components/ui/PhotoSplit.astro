@@ -1,0 +1,108 @@
+---
+/** A near-black band with a photo beside a heading and the content of the slot. */
+import Photo from './Photo.astro';
+import Title from './Title.astro';
+import type { ImageMetadata } from 'astro';
+import { photoSet } from '../../lib/photo';
+
+interface Props {
+  id: string;
+  title: string;
+  image: { src: ImageMetadata; alt: string };
+  /** Keep the photo's own shape (for small photos, which a crop would enlarge). */
+  natural?: boolean;
+}
+
+const { id, title, image, natural = false } = Astro.props;
+
+// The photo column is about 610px of a 77rem line; on phones it runs edge to edge.
+const columnSizes =
+  '(min-width: 90em) 645px, (min-width: 64em) 46vw, (min-width: 48em) calc(100vw - 9rem), 100vw';
+const photo = await photoSet(
+  image.src,
+  natural
+    ? [{ widths: [480, 640, 960, 1290], sizes: columnSizes }]
+    : [
+        {
+          media: '(max-width: 47.9375em)',
+          aspect: 390 / 224,
+          widths: [480, 720, 960, 1200],
+          sizes: '100vw',
+        },
+        {
+          aspect: 645 / 464,
+          widths: [640, 960, 1290, 1600],
+          sizes: columnSizes,
+        },
+      ],
+);
+---
+
+<section
+  class:list={['split', 'tone-ink', natural && 'split-natural']}
+  id={id}
+  aria-labelledby={`${id}-title`}
+>
+  <div class="wrap split-grid">
+    <Photo set={photo} alt={image.alt} class="split-photo" />
+    <div>
+      <Title id={`${id}-title`} class="t-h2" text={title} />
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .split {
+    padding-block: var(--space-section);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-10) 5rem;
+  }
+
+  .split :global(.split-photo img) {
+    display: block;
+    width: 100%;
+    height: 29rem;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+
+  .split-natural :global(.split-photo img) {
+    height: auto;
+  }
+
+  @media (max-width: 63.9375em) {
+    .split-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .split:not(.split-natural) :global(.split-photo img) {
+      height: 18rem;
+    }
+  }
+
+  @media (max-width: 47.9375em) {
+    .split-grid {
+      gap: 1.6rem;
+    }
+
+    .split :global(.split-photo) {
+      margin-inline: calc(-1 * var(--gutter));
+    }
+
+    .split:not(.split-natural) :global(.split-photo img) {
+      height: 14rem;
+    }
+
+    .split :global(.split-photo img) {
+      border-radius: 0;
+    }
+  }
+</style>

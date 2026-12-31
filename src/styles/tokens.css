@@ -1,5 +1,6 @@
 /*
- * Design tokens for the Unicorp Travel site (direction C "Monsoon", in Unicorp red, black and white).
+ * Design tokens for the Unicorp Travel site: near-black, burgundy, ivory and Unicorp red
+ * (docs/demo-roadmap.md, "Corporate-first redesign").
  * Every colour, size, radius, shadow, layer and motion value used by components lives here.
  * Tailwind reads these through `@theme inline` in global.css.
  *
@@ -7,7 +8,8 @@
  * - --red-600 (#ED0000) is the brand red. White on it is 4.56:1, fine for any text size.
  *   As text it is for white backgrounds at any size, or large text (24px+, or 18.66px+ bold)
  *   on paper and on ink. Small red text on paper or tints uses --red-700.
- * - --red-400 is the red for text on ink.
+ * - --red-300 and --red-400 are the reds for text on the dark surfaces.
+ * - --night is the dark surface (header, dark sections); --ink is the text colour.
  * - --stone-400 is the lightest grey allowed for UI borders (3:1+ on white, paper and ink).
  */
 
@@ -18,7 +20,7 @@
   /* ---------- Colour: brand red ---------- */
   --red-50: #fff3f1;
   --red-100: #ffe1dc;
-  --red-300: #ff8a80; /* small caps labels on ink; 8.2:1 on ink */
+  --red-300: #ff7a70; /* icons and small labels on the dark surfaces */
   --red-400: #ff5a4f;
   --red-600: #ed0000;
   --red-700: #b80000;
@@ -26,14 +28,20 @@
 
   /* ---------- Colour: neutrals (warm) ---------- */
   --white: #ffffff;
-  --paper: #faf7f2;
-  --sand-100: #f3eee7;
-  --sand-200: #e6dfd5;
-  --stone-300: #cfc7bd;
-  --stone-400: #8a8077;
-  --stone-600: #5c534b;
-  --stone-800: #2e2824;
-  --ink: #141110;
+  --paper: #f8f3ee;
+  --sand-100: #f3ece5;
+  --sand-200: #e8e0d9;
+  --stone-300: #cbc1b9;
+  --stone-400: #857c75;
+  --stone-600: #5f5650;
+  --stone-800: #2a221e;
+  --ink: #171312;
+
+  /* ---------- Colour: dark surfaces ---------- */
+  --night: #17100d;
+  --night-deep: #0d0907; /* footer */
+  --night-line: #3a322d;
+  --burgundy: #4a0d0a;
 
   /* ---------- Colour: semantic (subdued; always paired with an icon and text) ---------- */
   --success-700: #1d6b3b;
@@ -61,31 +69,33 @@
   --focus: var(--ink);
   --route: var(--red-600);
   --route-halo: var(--bg);
+  --dot: var(--red-600); /* the dot that closes a heading, from the wordmark */
 
   /* ---------- Typography ---------- */
-  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Figtree', 'Segoe UI', system-ui, sans-serif;
   --font-text: 'Figtree', 'Segoe UI', system-ui, sans-serif;
 
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
-  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-base: 1.0625rem;
   --text-lg: clamp(1.125rem, 1.06rem + 0.3vw, 1.25rem);
-  --text-xl: clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem);
-  --text-2xl: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
-  --text-3xl: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
-  --text-display: clamp(3.25rem, 1.6rem + 7vw, 7.5rem);
+  --text-xl: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --text-3xl: clamp(2rem, 1.5rem + 2.6vw, 3.5rem);
+  --text-display: clamp(2.25rem, 1.5rem + 3.4vw, 4.125rem);
 
-  --leading-tight: 0.95;
+  --leading-tight: 1.04;
   --leading-snug: 1.15;
   --leading-body: 1.6;
-  --tracking-display: -0.045em;
-  --tracking-heading: -0.03em;
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.022em;
   --tracking-label: 0.05em;
 
   --weight-regular: 400;
+  --weight-body: 450;
   --weight-medium: 600;
   --weight-bold: 700;
-  --weight-black: 800;
+  --weight-black: 900;
 
   /* ---------- Spacing (4px base) ---------- */
   --space-1: 0.25rem;
@@ -99,19 +109,21 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --space-24: 6rem;
-  --space-section: clamp(4rem, 2.8rem + 5vw, 7rem);
-  --gutter: 1rem;
-  --container: 80rem;
+  --space-section: clamp(3rem, 7vw, 6rem);
+  --gutter: 1.25rem;
+  --content: 77rem; /* widest line of content, without the gutters */
+  --container: calc(var(--content) + 2 * var(--gutter));
+  --header-height: 4.25rem;
   --measure: 36rem;
   --tap: 2.75rem; /* minimum target size (44px) */
 
   /* ---------- Radii ---------- */
-  --radius-sm: 0.5rem;
-  --radius-md: 1rem;
-  --radius-lg: 1.5rem;
-  --radius-xl: 2.5rem;
+  --radius-sm: 0.6rem;
+  --radius-md: 0.8rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.25rem;
   --radius-pill: 999px;
-  --radius-arch: 999px 999px var(--radius-lg) var(--radius-lg);
+  --radius-arch: var(--radius-lg);
 
   /* ---------- Shadows (warm ink) ---------- */
   --shadow-sm: 0 1px 2px rgb(20 17 16 / 0.08), 0 1px 1px rgb(20 17 16 / 0.04);
@@ -134,7 +146,7 @@
   --duration-reveal: 700ms;
   --duration-route: 2800ms;
   /* Client logo strip: one full loop of the row. Slow, continuous. */
-  --duration-marquee: 60s;
+  --duration-marquee: 70s;
   /* Hero photo crossfade: the fade itself, and how long each photo holds. */
   --duration-photo-fade: 1200ms;
   /* Hold plus fade is 5 s per photo. */
@@ -147,8 +159,8 @@
   /* Late entrance for hero decoration, after the headline has settled. */
   --delay-late: 900ms;
   --reveal-distance: 1.5rem;
-  --lift: -3px; /* hover lift on buttons and cards */
-  --tilt: -1deg; /* playful tilt on primary buttons */
+  --lift: -2px; /* hover lift on buttons and cards */
+  --tilt: 0deg;
   --parallax-shift: 8%;
   --press-scale: 0.97; /* buttons and chips while pressed */
   --press-scale-card: 0.985; /* cards and tiles while pressed */
@@ -156,9 +168,17 @@
   --turn: 180deg; /* chevrons on open submenus and accordions */
 }
 
-@media (min-width: 768px) {
+/* Tablets and laptops: wider side margins, so the round contact buttons never cover content. */
+@media (min-width: 48em) {
   :root {
-    --gutter: 2.5rem;
+    --gutter: 4.5rem;
+    --header-height: 4.75rem;
+  }
+}
+
+@media (min-width: 90em) {
+  :root {
+    --gutter: 1.25rem;
   }
 }
 
@@ -199,7 +219,7 @@
 }
 
 .tone-ink {
-  --bg: var(--ink);
+  --bg: var(--night);
   --surface: var(--stone-800);
   --surface-sunken: var(--stone-800);
   --text: var(--white);
@@ -207,13 +227,30 @@
   --accent: var(--red-600);
   --accent-hover: var(--red-700);
   --on-accent: var(--white);
-  --accent-text: var(--red-400);
+  --accent-text: var(--red-300);
   --accent-display: var(--red-400);
-  --border: rgb(255 255 255 / 0.18);
+  --border: var(--night-line);
   --border-strong: var(--stone-400);
   --focus: var(--white);
   --route: var(--red-600);
-  --route-halo: var(--ink);
+  --route-halo: var(--night);
+}
+
+.tone-burgundy {
+  --bg: var(--burgundy);
+  --surface: #5e1a15;
+  --surface-sunken: #5e1a15;
+  --text: var(--white);
+  --text-muted: #ecd9d5;
+  --accent: var(--white);
+  --accent-hover: var(--red-50);
+  --on-accent: var(--ink);
+  --accent-text: #ff9d95;
+  --accent-display: #ff9d95;
+  --border: rgb(255 255 255 / 0.3);
+  --border-strong: rgb(255 255 255 / 0.6);
+  --focus: var(--white);
+  --dot: #ff9d95;
 }
 
 .tone-red {
@@ -232,6 +269,7 @@
   --focus: var(--white);
   --route: var(--white);
   --route-halo: var(--red-600);
+  --dot: var(--white);
 }
 
 /* Moods: corporate is black and white with red used sparingly; holiday leans on red and photos. */

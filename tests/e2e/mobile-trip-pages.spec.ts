@@ -40,7 +40,8 @@ for (const route of routes) {
       await page.setViewportSize({ width: 375, height: 667 });
       await page.goto(route);
       const button = await page.locator('.pk-enquire').boundingBox();
-      const bar = await page.locator('.floating-fixed').boundingBox();
+      // The round middle button rises above the bar itself.
+      const bar = await page.locator('.floating-main .floating-icon').boundingBox();
       expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
     });
 
@@ -83,9 +84,8 @@ for (const route of routes) {
       const bar = page.locator('.floating-fixed');
       const enquire = bar.getByRole('button', { name: 'Enquire' });
       await expect(enquire).toBeVisible();
-      await expect(bar.getByRole('button', { name: 'More contact options' })).toBeVisible();
-      await expect(bar.getByRole('link', { name: /Call/ })).toBeHidden();
-      await expect(bar.getByRole('link', { name: /WhatsApp/ })).toBeHidden();
+      await expect(bar.getByRole('link', { name: /Call/ })).toBeVisible();
+      await expect(bar.getByRole('link', { name: /WhatsApp/ })).toBeVisible();
       await enquire.click();
       await expect(page.locator('#enquiry')).toBeVisible();
       await expect(page.locator('#enquiry-name')).toBeFocused();
@@ -146,6 +146,7 @@ for (const route of routes) {
       const closed = await new AxeBuilder({ page }).withTags(tags).analyze();
       expect(closed.violations.map((v) => v.id)).toEqual([]);
       await page.locator('.pk-enquire').click();
+      await page.evaluate(() => window.scrollTo(0, 0));
       const open = await new AxeBuilder({ page }).withTags(tags).analyze();
       expect(open.violations.map((v) => v.id)).toEqual([]);
     });

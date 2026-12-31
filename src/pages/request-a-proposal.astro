@@ -1,0 +1,128 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import Title from '../components/ui/Title.astro';
+import ProposalForm from '../components/forms/ProposalForm.astro';
+import { proposalMessage } from '../lib/enquiry';
+import { proposalCopy } from '../lib/proposal';
+import { routes } from '../lib/routes';
+---
+
+<PageLayout
+  title="Request a corporate travel proposal"
+  description="Share your organisation’s travel requirements. We will contact you to discuss them, and then send a corporate travel proposal."
+  message={proposalMessage}
+  enquiry={false}
+>
+  <section class="request tone-paper" aria-labelledby="page-title" data-enquiry data-forms>
+    <div class="wrap request-grid">
+      <div class="request-head">
+        <Breadcrumbs
+          items={[{ label: 'Home', href: routes.home }, { label: 'Request a proposal' }]}
+        />
+        <Title as="h1" id="page-title" class="t-display" text="Request a proposal" />
+        <p>{proposalCopy.intro}</p>
+      </div>
+      <div class="request-form">
+        <ProposalForm labelledBy="page-title" />
+      </div>
+      <div class="request-next">
+        <h2>Next steps after your request</h2>
+        <ol>
+          {proposalCopy.nextSteps.map((step, index) => (
+            <li>
+              <span aria-hidden="true">{index + 1}</span>
+              <p>{step}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+</PageLayout>
+
+<style>
+  .request {
+    padding-block: clamp(2.25rem, 5vw, 4.5rem) var(--space-section);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .request-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto 1fr;
+    gap: 2.5rem clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  .request-head :global(h1) {
+    margin-top: var(--space-4);
+  }
+
+  .request-head p {
+    max-width: 48ch;
+    margin-top: 1.1rem;
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    text-wrap: pretty;
+  }
+
+  .request-form {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .request-next {
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--stone-300);
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: var(--weight-bold);
+    line-height: 1.35;
+  }
+
+  ol {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  li span {
+    color: var(--red-700);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  li p {
+    max-width: 44ch;
+    color: var(--text-muted);
+  }
+
+  /* One column: the heading, the form, then what happens next. */
+  @media (max-width: 63.9375em) {
+    .request-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .request-form {
+      grid-area: auto;
+    }
+  }
+
+  @media (max-width: 47.9375em) {
+    .request-head p {
+      font-size: 1.0625rem;
+    }
+  }
+</style>

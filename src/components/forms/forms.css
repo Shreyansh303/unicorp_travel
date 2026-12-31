@@ -13,10 +13,6 @@
   box-shadow: inset 0 0 0 1px var(--sand-200);
 }
 
-.mood-corporate .form-root {
-  border-radius: var(--radius-sm);
-}
-
 @media (min-width: 768px) {
   .form-root {
     padding: var(--space-8);
@@ -132,6 +128,7 @@
 .form-notice a {
   color: var(--text);
   font-weight: var(--weight-bold);
+  text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 

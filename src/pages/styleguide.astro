@@ -26,7 +26,7 @@ import RouteLine from '../components/motion/RouteLine.astro';
 import Reveal from '../components/motion/Reveal.astro';
 import Stagger from '../components/motion/Stagger.astro';
 import Parallax from '../components/motion/Parallax.astro';
-import { getFooterGroups, getMainNav } from '../lib/nav';
+import { footerLinks, legalLinks, mainNav } from '../lib/nav';
 import { getPackages, type PackageEntry } from '../lib/content';
 import { callHref } from '../lib/enquiry';
 import { regionLabels } from '../lib/packages';
@@ -192,8 +192,7 @@ const others = [
   ['--parallax-shift', '8%', 'Parallax drift each way'],
 ];
 
-const nav = await getMainNav();
-const footerGroups = getFooterGroups();
+const nav = [...mainNav];
 
 /** Short descriptions for the three service groups in site.ts. */
 const groupCopy: Record<'corporate' | 'leisure' | 'related', string> = {
@@ -294,9 +293,8 @@ const facebook = shown(site.social.facebook);
           The design <span class="t-accent">system</span>
         </h1>
         <p class="t-lede">
-          Direction C, Monsoon, in the brand’s red, black and white: Bricolage Grotesque and
-          Figtree, arched photographs and the looping route line. Every page is built from these
-          tokens and components.
+          Near-black, burgundy, ivory and the brand’s red, set in Figtree. Every page is built from
+          these tokens and components.
         </p>
         <nav aria-label="On this page" class="sg-toc">
           <ul>
@@ -438,9 +436,7 @@ const facebook = shown(site.social.facebook);
           <p class="sg-tone-head">
             Pack light. <span class="t-accent">We’ll plan</span> the rest.
           </p>
-          <p class="t-muted">
-            One red word in the headline, arched photos and the route line looping through.
-          </p>
+          <p class="t-muted">One red word in the headline and photos with soft corners.</p>
           <div class="sg-row">
             <Button size="sm">Plan my holiday</Button>
           </div>
@@ -455,9 +451,8 @@ const facebook = shown(site.social.facebook);
           Typography
         </h2>
         <p>
-          Bricolage Grotesque for display, Figtree for text. Both self-hosted, Latin subset,
-          variable weight, font-display swap. Only the display face is preloaded. Sizes are fluid
-          with clamp().
+          Figtree throughout: self-hosted, Latin subset, variable weight, font-display swap and
+          preloaded. Sizes are fluid with clamp().
         </p>
       </div>
       <ul class="sg-type">
@@ -916,31 +911,19 @@ const facebook = shown(site.social.facebook);
           Header and navigation
         </h2>
         <p>
-          The header at the top of this page is live: open Services with Enter or Space, close it
-          with Escape. Below 1024px the links move into a drawer.
+          The header at the top of this page is live and stays in view. Where the links no longer
+          fit, they move into a menu that closes with Escape; on phones the menu fills the screen.
         </p>
       </div>
-      <p class="sg-caption sg-caption-block">Submenu open (static copy)</p>
+      <p class="sg-caption sg-caption-block">On the Corporate travel page (static copy)</p>
       <div class="sg-frame sg-frame-nav">
         <Header
           items={nav}
           homeHref={routes.home}
-          idPrefix="demo"
+          currentPath={routes.corporate}
           navLabel="Main (example)"
           asDemo
-          openFirst
         />
-      </div>
-      <div class="sg-row sg-gap-top">
-        <Button
-          variant="secondary"
-          iconStart="menu"
-          data-dialog-open="site-nav-drawer"
-          aria-haspopup="dialog"
-          aria-expanded="false"
-        >
-          Open the mobile menu drawer
-        </Button>
       </div>
     </Section>
 
@@ -1336,23 +1319,22 @@ const facebook = shown(site.social.facebook);
           </div>
         </div>
         <div class="sg-stack">
-          <p class="sg-caption sg-caption-block">Floating contact, as shown below 1440px</p>
+          <p class="sg-caption sg-caption-block">Contact buttons</p>
           <FloatingContact
             inline
             message={`Hello ${site.displayName}, I am looking at your styleguide page.`}
           />
           <p class="t-muted">
-            The live bar sits at the bottom of this page. Below 1440px the page reserves its height,
-            so it never covers the last lines of content; from 1440px it becomes round buttons in
-            the side margin. Below 768px the live bar is one wide primary pill and a round More
-            button that opens the other options (Chat with us when the chat is on, Email, Call).
+            From 768px the buttons sit in the bottom-right corner, inside the page's side margin, so
+            they never cover content. Below that they are a bar along the bottom with Proposal in
+            the middle.
           </p>
         </div>
       </div>
     </Section>
   </main>
-  <Footer homeHref={routes.home} groups={footerGroups} />
-  <FloatingContact message={`Hello ${site.displayName}, I would like help planning a trip.`} />
+  <Footer homeHref={routes.home} links={[...footerLinks]} legalLinks={[...legalLinks]} />
+  <FloatingContact />
   <Toast />
 </BaseLayout>
 
@@ -1898,13 +1880,11 @@ const facebook = shown(site.social.facebook);
   }
 
   .sg-frame-nav {
-    min-height: 15rem;
-    background: var(--paper);
-    border-radius: var(--radius-lg);
+    overflow: hidden;
   }
 
   .sg-frame-nav :global(.site-header) {
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    position: static;
   }
 
   /* Forms */

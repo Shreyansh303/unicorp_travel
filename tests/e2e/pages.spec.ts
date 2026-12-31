@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { listedPhones, searchName, shown, site } from '../../src/config/site';
-import { allRoutes, demoLegalRoutes, packageRoutes } from '../routes';
+import { searchName, shown, site } from '../../src/config/site';
+import { allRoutes, demoLegalRoutes, packageRoutes, proposalPages } from '../routes';
 
 // astro.config.mjs reads SITE_URL; without it pages must not invent canonical or OG URLs.
 const siteUrl = process.env['SITE_URL']?.trim() || null;
 const mobile = shown(site.phones.mobile);
 const office = shown(site.offices.operating);
-const footerPhones = listedPhones().map((entry) => entry.phone);
+// The footer shows the main mobile and the office line; /contact lists every number.
+const footerPhones = [mobile, shown(site.phones.landline)].filter((phone) => phone !== null);
 
 test.describe('every page', () => {
   for (const path of allRoutes) {
@@ -61,11 +62,13 @@ test.describe('every page', () => {
         await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible();
       }
 
-      // The page ends with an enquiry option that has working WhatsApp and call links.
+      // The page ends with an enquiry option: working WhatsApp and call links, or the proposal form.
       const enquiry = page.locator('[data-enquiry]');
       await expect(enquiry).toHaveCount(1);
       await expect(enquiry).toBeVisible();
-      if (mobile) {
+      if (proposalPages.includes(path)) {
+        await expect(enquiry.locator('#proposal-form')).toBeVisible();
+      } else if (mobile) {
         const digits = mobile.e164.replace(/^\+/, '');
         const wa = enquiry.locator('a[href^="https://wa.me/"]').first();
         const waHref = new URL((await wa.getAttribute('href')) ?? '');
@@ -73,7 +76,7 @@ test.describe('every page', () => {
         expect(waHref.searchParams.get('text')).toContain(site.displayName);
         await expect(enquiry.locator(`a[href="tel:${mobile.e164}"]`).first()).toBeVisible();
       }
-      // Nothing after the enquiry band inside main.
+      // Nothing after the enquiry option inside main.
       expect(
         await page.evaluate(() => {
           const band = document.querySelector('[data-enquiry]');
@@ -129,45 +132,12 @@ test('titles, descriptions and WhatsApp messages are unique across all pages', a
       .getAttribute('href');
     const message = new URL(href ?? '').searchParams.get('text') ?? '';
     expect(message, path).toMatch(new RegExp(`^Hello ${site.displayName}, `));
-    note('WhatsApp message', messages, message, path);
+    // The corporate pages share one approved message.
+    if (proposalPages.includes(path)) expect(message, path).toContain('corporate travel proposal');
+    else note('WhatsApp message', messages, message, path);
   }
   expect(duplicates).toEqual([]);
   expect(seen.title.size).toBe(allRoutes.length);
-});
-
-test.describe('header', () => {
-  // The six links and the call button stay on one row at every desktop width (P-22).
-  for (const width of [1024, 1100, 1215, 1279, 1280, 1366]) {
-    test(`stays one row at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
-      const nav = page.getByRole('navigation', { name: 'Main', exact: true });
-      await expect(nav).toBeVisible();
-      const report = await page.evaluate(() => {
-        const row = document.querySelector<HTMLElement>('.site-header .header-row');
-        const links = Array.from(
-          document.querySelectorAll<HTMLElement>('.site-header .nav-desktop .nav-link'),
-        );
-        const actions = document.querySelector<HTMLElement>('.site-header .header-actions');
-        const call = actions?.querySelector<HTMLElement>('.btn');
-        const navBox = document.querySelector('.site-header .nav-desktop')?.getBoundingClientRect();
-        return {
-          rowHeight: row?.getBoundingClientRect().height ?? 0,
-          tallestLink: Math.max(...links.map((link) => link.getBoundingClientRect().height)),
-          callHeight: call?.getBoundingClientRect().height ?? 0,
-          navRight: navBox?.right ?? 0,
-          actionsLeft: actions?.getBoundingClientRect().left ?? 0,
-          overflow: document.documentElement.scrollWidth - window.innerWidth,
-        };
-      });
-      // One row is 72px (4.5rem); links and the call button are one 44px line each.
-      expect(report.rowHeight).toBeLessThanOrEqual(72.5);
-      expect(report.tallestLink).toBeLessThanOrEqual(44.5);
-      expect(report.callHeight).toBeLessThanOrEqual(44.5);
-      expect(report.navRight).toBeLessThanOrEqual(report.actionsLeft);
-      expect(report.overflow).toBeLessThanOrEqual(0);
-    });
-  }
 });
 
 test('an unknown path shows the 404 page', async ({ page }) => {

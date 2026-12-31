@@ -1,16 +1,17 @@
 ---
 /**
  * Shell for every public page: SEO head (BaseLayout), skip link, header with the real
- * navigation, the page content, the closing enquiry band, footer and floating contact buttons.
- * The WhatsApp message in the drawer, the enquiry band and the floating button is built from
- * the page's `topic`, so each page asks about itself (F-02).
+ * navigation, the page content, the closing enquiry band, footer and contact buttons. The WhatsApp
+ * message in the enquiry band and the contact buttons is built from the page's `topic`, so each
+ * page asks about itself (F-02). Corporate pages end with their own proposal form instead of the
+ * band: they pass `enquiry={false}`.
  */
 import BaseLayout, { type ShareImage } from './BaseLayout.astro';
 import Header from '../components/ui/Header.astro';
 import Footer from '../components/ui/Footer.astro';
 import FloatingContact from '../components/ui/FloatingContact.astro';
 import EnquiryBand from '../components/ui/EnquiryBand.astro';
-import { getFooterGroups, getMainNav } from '../lib/nav';
+import { footerLinks, legalLinks, mainNav } from '../lib/nav';
 import { enquiryMessage } from '../lib/enquiry';
 import { pageTitle } from '../lib/seo';
 import { routes } from '../lib/routes';
@@ -33,13 +34,12 @@ interface Props {
   /** The full WhatsApp message, when "I would like to know more about <topic>" reads badly. */
   message?: string;
   mood?: 'holiday' | 'corporate';
-  enquiry?: Enquiry;
+  /** The closing band's copy, or false when the page ends with its own enquiry form. */
+  enquiry?: Enquiry | false;
   image?: ShareImage;
   ogType?: 'website' | 'article';
   canonical?: boolean;
-  /** Phones: the header row overlays a photo at the top of the page. */
-  overlayHeader?: boolean;
-  /** Phones: the bottom bar's left button opens the page's enquiry form instead of WhatsApp. */
+  /** Phones: the bottom bar's middle button opens the page's enquiry form. */
   enquireBar?: boolean;
   /** Phones: no bottom bar on this page (contact). */
   noPhoneBar?: boolean;
@@ -56,13 +56,10 @@ const {
   image,
   ogType,
   canonical,
-  overlayHeader = false,
   enquireBar = false,
   noPhoneBar = false,
 } = Astro.props;
 
-const nav = await getMainNav();
-const footerGroups = getFooterGroups();
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const message = customMessage ?? enquiryMessage(topic);
 ---
@@ -77,18 +74,14 @@ const message = customMessage ?? enquiryMessage(topic);
   <a class="skip-link" href="#main">
     Skip to content
   </a>
-  <Header
-    items={nav}
-    homeHref={routes.home}
-    currentPath={currentPath}
-    whatsappMessage={message}
-    overlay={overlayHeader}
-  />
+  <Header items={[...mainNav]} homeHref={routes.home} currentPath={currentPath} />
   <main id="main" tabindex="-1">
     <slot />
-    <EnquiryBand {...enquiry} mood={mood} message={message} {...(topic ? { topic } : {})} />
+    {enquiry && (
+      <EnquiryBand {...enquiry} mood={mood} message={message} {...(topic ? { topic } : {})} />
+    )}
   </main>
-  <Footer homeHref={routes.home} groups={footerGroups} />
+  <Footer homeHref={routes.home} links={[...footerLinks]} legalLinks={[...legalLinks]} />
   <FloatingContact message={message} enquire={enquireBar} phoneHidden={noPhoneBar} />
 </BaseLayout>
 

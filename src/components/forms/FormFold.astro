@@ -86,4 +86,22 @@ const { id, label, variant = 'primary' } = Astro.props;
   document.addEventListener('astro:page-load', () => {
     document.querySelectorAll<HTMLElement>('[data-fold]').forEach(bind);
   });
+
+  /*
+   * Trip pages: any [data-open-enquiry] button (in the page header and the phone contact bar) opens
+   * the folded form, brings its section to the top and puts focus in the first field.
+   */
+  document.addEventListener('click', (event) => {
+    const trigger = (event.target as HTMLElement | null)?.closest('[data-open-enquiry]');
+    if (!trigger) return;
+    const fold = document.getElementById('enquiry-fold')?.closest<HTMLElement>('[data-fold]');
+    const foldButton = fold?.querySelector<HTMLButtonElement>('[data-fold-button]');
+    if (foldButton && !foldButton.hidden) foldButton.click();
+    else {
+      document
+        .querySelector<HTMLElement>('#enquiry input:not([type="hidden"]), #enquiry select')
+        ?.focus();
+    }
+    document.getElementById('enquire')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
 </script>

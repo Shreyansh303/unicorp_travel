@@ -1,0 +1,103 @@
+---
+/** Numbered steps on burgundy: four across, two on tablets, a numbered list on phones. */
+import Title from './Title.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  steps: readonly { title: string; text: string }[];
+}
+
+const { id, title, steps } = Astro.props;
+---
+
+<section class="steps-band tone-burgundy" id={id} aria-labelledby={`${id}-title`}>
+  <div class="wrap">
+    <Title id={`${id}-title`} class="t-h2" text={title} />
+    <ol class="steps">
+      {steps.map((step, index) => (
+        <li>
+          {/* The ordered list already gives the number to assistive technology. */}
+          <span class="step-number" aria-hidden="true">
+            {index + 1}
+          </span>
+          <div>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps-band {
+    padding-block: var(--space-section);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-8);
+    margin-top: var(--space-12);
+  }
+
+  .steps li {
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .step-number {
+    display: block;
+    margin-bottom: 1.4rem;
+    color: var(--accent-text);
+    font-size: 2.5rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: var(--weight-bold);
+    line-height: 1.35;
+  }
+
+  p {
+    margin-top: 0.35rem;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 63.9375em) {
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 47.9375em) {
+    .steps {
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+      margin-top: 1.6rem;
+    }
+
+    .steps li {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr;
+    }
+
+    .step-number {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    h3 {
+      margin-top: 0.1rem;
+      font-size: 1.1875rem;
+    }
+  }
+</style>

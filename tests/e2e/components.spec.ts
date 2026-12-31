@@ -128,31 +128,6 @@ test.describe('styleguide keyboard pass', () => {
     expect(missingRing).toEqual([]);
   });
 
-  // site-submenu-2 is the Services submenu (the third item in the main navigation).
-  test('nav submenu opens with Enter and Space and closes with Escape', async ({ page }) => {
-    await page.goto('/styleguide');
-    const trigger = page.locator('[aria-controls="site-submenu-2"]');
-    const menu = page.locator('#site-submenu-2');
-
-    await trigger.focus();
-    await page.keyboard.press('Enter');
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await expect(menu).toBeVisible();
-
-    await page.keyboard.press('Tab');
-    await expect(menu.locator('a').first()).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    await expect(menu).toBeHidden();
-    await expect(trigger).toBeFocused();
-
-    await page.keyboard.press('Space');
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Escape');
-    await expect(menu).toBeHidden();
-    await expect(trigger).toBeFocused();
-  });
-
   test('dialog traps focus, closes with Escape and returns focus', async ({ page }) => {
     await page.goto('/styleguide');
     const trigger = page.getByRole('button', { name: 'Request a callback', exact: true });
@@ -215,17 +190,6 @@ test.describe('styleguide keyboard pass', () => {
 test.describe('mobile', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test('menu opens full screen, closes with Escape and returns focus', async ({ page }) => {
-    await page.goto('/');
-    const button = page.getByRole('button', { name: 'Menu', exact: true });
-    await button.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#site-nav-menu')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#site-nav-menu')).toBeHidden();
-    await expect(button).toBeFocused();
-  });
-
   for (const path of [
     '/',
     '/holidays/kerala-backwaters-and-hills',
@@ -233,6 +197,7 @@ test.describe('mobile', () => {
     // Pages with the M5 forms, filters and planner.
     '/services/visa-passport',
     '/corporate-travel',
+    '/request-a-proposal',
     '/contact',
     '/holidays',
     '/plan-my-trip',
@@ -403,10 +368,7 @@ test.describe('reduced motion', () => {
     await page.locator('main .link-standalone').first().hover();
     expect(identity).toContain(await transformOf('main .link-standalone .link-arrow'));
 
-    // Open submenu and accordion chevrons do not turn.
-    await page.locator('[aria-controls="site-submenu-2"]').click();
-    expect(identity).toContain(await transformOf('[aria-controls="site-submenu-2"] .nav-chevron'));
-    await page.keyboard.press('Escape');
+    // Open accordion chevrons do not turn.
     await page.locator('#sg-faq-button-0').click();
     await expect(page.locator('#sg-faq-button-0')).toHaveAttribute('aria-expanded', 'true');
     expect(identity).toContain(await transformOf('#sg-faq-button-0 .acc-icon'));
@@ -419,20 +381,4 @@ test.describe('reduced motion', () => {
     await button.hover();
     expect(identity).toContain(await button.evaluate((el) => getComputedStyle(el).transform));
   });
-});
-
-test('without JavaScript every header link is reachable on a phone', async ({ browser }) => {
-  const context = await browser.newContext({
-    javaScriptEnabled: false,
-    viewport: { width: 375, height: 812 },
-  });
-  const page = await context.newPage();
-  await page.goto('/');
-  await expect(page.locator('.menu-btn').first()).toBeHidden();
-  const fallback = page.getByRole('navigation', { name: 'Main (all links)' });
-  await expect(fallback).toBeVisible();
-  // Submenu links (Services) and top-level links are all listed.
-  await expect(fallback.getByRole('link', { name: 'Visa and passport' })).toBeVisible();
-  await expect(fallback.getByRole('link', { name: 'Contact' })).toBeVisible();
-  await context.close();
 });

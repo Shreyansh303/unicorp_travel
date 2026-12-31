@@ -45,9 +45,11 @@ test('filters and the planner work after client-side navigation', async ({ page 
   await expect(page.locator('[data-package]:visible')).toHaveCount(all);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('h1')).toContainText('Pack light');
+  await expect(page.locator('h1')).toContainText('Corporate travel');
 
-  // Home to /plan-my-trip through the hero button; the planner hydrates and steps on.
+  // Forward to /holidays and on to /plan-my-trip; the planner hydrates and steps on.
+  await page.locator('main a[href="/holidays"]').first().click();
+  await expect(page).toHaveURL(/\/holidays$/);
   await page.locator('main a[href="/plan-my-trip"]').first().click();
   await expect(page).toHaveURL(/\/plan-my-trip$/);
   await expect(page.locator('h1')).toBeFocused();

@@ -1,0 +1,226 @@
+---
+/**
+ * The "Request a proposal" form for companies. The form controller checks it and hands it to
+ * submitEnquiry, like every other form; the success screen then offers WhatsApp or email.
+ * Without JavaScript the form is hidden and the note below points to the direct routes.
+ */
+import Button from '../ui/Button.astro';
+import ErrorSummary from './ErrorSummary.astro';
+import FormSuccess from './FormSuccess.astro';
+import Input from '../ui/form/Input.astro';
+import Textarea from '../ui/form/Textarea.astro';
+import { proposalCopy, proposalServices } from '../../lib/proposal';
+import { routes } from '../../lib/routes';
+import './forms.css';
+
+interface Props {
+  /** Id of the heading that names the form. */
+  labelledBy: string;
+}
+
+const { labelledBy } = Astro.props;
+const id = 'proposal';
+const groupId = `${id}-services`;
+---
+
+<div class="form-root proposal-box" data-form-root>
+  <form
+    id={`${id}-form`}
+    class="form"
+    novalidate
+    onsubmit="return false"
+    aria-labelledby={labelledBy}
+    data-enquiry-form
+    data-kind="proposal"
+    data-topic="a corporate travel proposal"
+    data-needs-js
+  >
+    <ErrorSummary id={`${id}-errors`} />
+    <div class="form-grid">
+      <Input
+        id={`${id}-company`}
+        name="company"
+        label="Company name"
+        autocomplete="organization"
+        maxlength={120}
+        class="field-half"
+        data-label="Company"
+        data-required-message={proposalCopy.errors.company}
+      />
+      <Input
+        id={`${id}-name`}
+        name="name"
+        label="Your name"
+        autocomplete="name"
+        maxlength={80}
+        class="field-half"
+        data-label="Name"
+        data-check="name"
+        data-required-message={proposalCopy.errors.name}
+        data-invalid-message={proposalCopy.errors.name}
+      />
+      <Input
+        id={`${id}-email`}
+        name="email"
+        label="Work email"
+        type="email"
+        autocomplete="email"
+        maxlength={120}
+        class="field-half"
+        data-label="Email"
+        data-check="email"
+        data-required-message={proposalCopy.errors.email}
+        data-invalid-message={proposalCopy.errors.email}
+      />
+      <Input
+        id={`${id}-phone`}
+        name="phone"
+        label="Phone number"
+        type="tel"
+        autocomplete="tel"
+        inputmode="tel"
+        maxlength={24}
+        class="field-half"
+        data-label="Phone"
+        data-check="business-phone"
+        data-required-message={proposalCopy.errors.phone}
+        data-invalid-message={proposalCopy.errors.phone}
+      />
+      <fieldset
+        class="field services"
+        id={groupId}
+        data-check-group="Services required"
+        data-required-message={proposalCopy.errors.services}
+      >
+        <legend class="field-label">Services required</legend>
+        <div class="service-options">
+          {proposalServices.map((service, index) => (
+            <label class="service-option">
+              <input type="checkbox" name="services" id={`${groupId}-${index}`} value={service} />
+              <span>{service}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Textarea
+        id={`${id}-message`}
+        name="message"
+        label="Travel requirements"
+        optional
+        rows={3}
+        maxlength={1500}
+        hint={proposalCopy.requirementsHint}
+        data-label="Travel requirements"
+      />
+    </div>
+    <div class="form-actions">
+      <Button type="submit" size="lg" aria-describedby={`${id}-notice`}>
+        Request a proposal
+      </Button>
+      <p class="form-notice" id={`${id}-notice`}>
+        {proposalCopy.notice} <a href={routes.privacy}>Privacy notice</a>
+      </p>
+    </div>
+  </form>
+  <noscript>
+    <p class="form-nojs">
+      This form requires JavaScript. You can reach us directly by WhatsApp, phone or email instead.
+    </p>
+  </noscript>
+  <FormSuccess id={`${id}-success`} topic="a corporate travel proposal" />
+</div>
+
+<style>
+  .proposal-box {
+    align-self: start;
+    padding: clamp(1.35rem, 3.2vw, 2.5rem);
+    box-shadow: none;
+  }
+
+  .services {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .services legend {
+    padding: 0;
+  }
+
+  .service-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: 0.4rem;
+  }
+
+  .service-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: var(--tap);
+    padding: 0.4rem 1rem 0.4rem 0.85rem;
+    border: 1px solid var(--stone-400);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    font-size: 0.9688rem;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+
+  .service-option:hover {
+    border-color: var(--ink);
+  }
+
+  .service-option:has(:checked) {
+    border-color: var(--red-600);
+    background: var(--paper);
+  }
+
+  .service-option input {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--red-600);
+    cursor: pointer;
+  }
+
+  /* On phones each option is a tile, two across. */
+  @media (max-width: 47.9375em) {
+    .proposal-box {
+      margin-inline: -0.35rem;
+    }
+
+    .service-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .service-option {
+      min-height: 3.25rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9375rem;
+    }
+
+    .service-option:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .proposal-box .form-actions :global(.btn) {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 22.4375em) {
+    .service-options {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import './form-controller';
+</script>

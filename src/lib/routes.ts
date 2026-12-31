@@ -11,6 +11,7 @@ export const routes = {
   holidays: '/holidays',
   services: '/services',
   planMyTrip: '/plan-my-trip',
+  proposal: '/request-a-proposal',
   contact: '/contact',
   faqs: '/faqs',
   privacy: '/privacy',

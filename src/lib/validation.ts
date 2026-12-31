@@ -57,6 +57,16 @@ export function isIndianPhone(input: string): boolean {
   return parseIndianPhone(input) !== null;
 }
 
+/**
+ * A business phone number: any Indian number, or one from abroad with 10 to 15 digits (company
+ * travel desks may sit outside India), written with the usual separators.
+ */
+export function isBusinessPhone(input: string): boolean {
+  if (isIndianPhone(input)) return true;
+  const compact = input.trim().replace(/[\s\-.()]/g, '');
+  return /^(?:\+|00)[1-9]\d{9,14}$/.test(compact);
+}
+
 /** A practical email check: something@domain.tld, no spaces. */
 export function isEmail(input: string): boolean {
   const match = /^[^\s@"]+@([^\s@]+)$/.exec(input.trim());

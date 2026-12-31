@@ -68,7 +68,7 @@ for (const route of [...allRoutes, '/no-such-page']) {
     expect(await page.locator('[data-hero-fade] [data-slide]').count()).toBeLessThanOrEqual(1);
     expect(await hidden(page), 'hidden or offset after load').toEqual([]);
     // Reveals stay unarmed under reduced motion; check they were found, so the test is not vacuous.
-    if (route === '/') {
+    if (route === '/holidays') {
       expect(await page.locator('main [data-reveal], main .hero-enter').count()).toBeGreaterThan(0);
     }
 

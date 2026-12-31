@@ -1,9 +1,9 @@
 ---
-question: 'How does a company start working with you on travel?'
+question: 'How do we open a corporate account?'
 services:
   - corporate
 order: 1
 demo: false
 ---
 
-Send us an enquiry with a short note on how many people travel and where to. We then agree the terms with you, including the period within which invoices are settled. After that, your team sends each travel request to us and we arrange it.
+Submit a proposal request with your approximate number of travellers and usual destinations. We then agree the terms with you, including the payment period for invoices. Once the account is open, your office sends each travel request to us.
